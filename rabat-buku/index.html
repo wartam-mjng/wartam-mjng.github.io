@@ -202,6 +202,23 @@ function unduh() {
   a.click();
 }
 
+// Masuk langsung lewat tautan pribadi: .../rabat-buku/#k=KATA_SANDI
+function masukLewatTautan() {
+  const cocok = location.hash.match(/#k=([A-Za-z0-9]+)/);
+  if (!cocok) return;
+  let h;
+  try { h = sha256(cocok[1]); } catch (e) { return; }
+  const idx = DATA.findIndex(o => o.hash === h);
+  if (idx < 0) return;
+  tampilSlip(DATA[idx]);
+}
+
+function tampilSlip(o) {
+  document.getElementById('layar-masuk').style.display = 'none';
+  document.getElementById('layar-slip').style.display = 'block';
+  gambarSlip(o);
+}
+
 function keluar() {
   orangAktif = null;
   document.getElementById('sandi').value = '';
@@ -213,6 +230,8 @@ document.getElementById('tombol-masuk').addEventListener('click', masuk);
 document.getElementById('sandi').addEventListener('keydown', e => { if (e.key === 'Enter') masuk(); });
 document.getElementById('tombol-unduh').addEventListener('click', unduh);
 document.getElementById('tombol-keluar').addEventListener('click', keluar);
+
+masukLewatTautan();
 </script>
 </body>
 </html>
