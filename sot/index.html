@@ -68,7 +68,6 @@
   <button data-halaman="data">Data Pembayaran</button>
   <button data-halaman="rekap">Rekap per Kelas</button>
   <button data-halaman="belum">Belum Lunas</button>
-  <button data-halaman="pengaturan">Pengaturan</button>
 </nav>
 
 <main>
@@ -117,8 +116,14 @@
     <button data-halaman="data">Data Pembayaran<span>Lihat &amp; saring transaksi</span></button>
     <button data-halaman="rekap">Rekap per Kelas<span>Total tiap kelas</span></button>
     <button data-halaman="belum">Belum Lunas<span>Daftar kekurangan murid</span></button>
-    <button data-halaman="pengaturan">Pengaturan<span>PIN &amp; info aplikasi</span></button>
   </div>
+<section class="kartu">
+    <h2>PIN Petugas</h2>
+    <label for="in-pin">PIN (diisi bila PIN diatur di sheet Pengaturan)</label>
+    <input type="password" id="in-pin" placeholder="Contoh: 246810" autocomplete="off">
+    <div style="font-size:13px;color:#5b6f66;margin-top:6px">PIN menjaga data pembayaran agar tidak bisa dibaca atau dihapus orang yang hanya memegang tautan aplikasi. PIN tersimpan hanya selama tab ini terbuka.</div>
+      <button class="kedua" id="tombol-muat-2" style="margin-top:12px">Muat Ulang Data</button>
+  </section>
   <section class="kartu">
     <h2>Ringkasan</h2>
     <div class="ringkas">
@@ -216,26 +221,7 @@
   </section>
 
   </div>
-  <div class="halaman" id="halaman-pengaturan">
-  <section class="kartu">
-    <h2>PIN Petugas</h2>
-    <label for="in-pin">PIN (diisi bila PIN diatur di sheet Pengaturan)</label>
-    <input type="password" id="in-pin" placeholder="Contoh: 246810" autocomplete="off">
-    <div style="font-size:13px;color:#5b6f66;margin-top:6px">PIN menjaga data pembayaran agar tidak bisa dibaca atau dihapus orang yang hanya memegang tautan aplikasi. PIN tersimpan hanya selama tab ini terbuka.</div>
-  </section>
-  <section class="kartu">
-    <h2>Info Aplikasi</h2>
-    <table>
-      <tr><th style="width:200px">Sekolah</th><td id="info-sekolah">-</td></tr>
-      <tr><th>Target per Murid</th><td id="info-target">-</td></tr>
-      <tr><th>Jumlah Murid Terdaftar</th><td id="info-murid-jumlah">-</td></tr>
-      <tr><th>Database</th><td>Google Sheet (sheet Murid, Pembayaran, Pengaturan)</td></tr>
-    </table>
-    <div style="font-size:13.5px;color:#5b6f66;margin-top:10px">Target SOT dan PIN petugas diubah di sheet Pengaturan pada Google Sheet database. Sesudah mengubahnya, ketuk Muat Ulang Data.</div>
-    <button class="kedua" id="tombol-muat-2" style="margin-top:12px">Muat Ulang Data</button>
-  </section>
-  </div>
-</main>
+  </main>
 <footer>Pembayaran Uang SOT — data tersimpan di Google Sheet</footer>
 
 <script>
@@ -430,9 +416,6 @@ function gambar() {
     '<tr><td>' + esc(p.tanggal) + '</td><td>' + esc(p.nama) + '</td><td>' + esc(p.kelas) + '</td>' +
     '<td class="angka">' + Number(p.jumlah).toLocaleString('id-ID') + '</td><td>' + esc(p.keterangan) + '</td></tr>'
   ).join('') || '<tr><td colspan="5">Belum ada transaksi.</td></tr>';
-  document.getElementById('info-sekolah').textContent = DATA.sekolah || '-';
-  document.getElementById('info-target').textContent = DATA.target > 0 ? rupiah(DATA.target) : 'Tanpa target';
-  document.getElementById('info-murid-jumlah').textContent = DATA.murid.length + ' murid';
 }
 
 
@@ -506,7 +489,7 @@ document.getElementById('in-tanggal').value =
   kini.getFullYear() + '-' + String(kini.getMonth() + 1).padStart(2, '0') + '-' + String(kini.getDate()).padStart(2, '0');
 if (DEMO) document.getElementById('tanda-demo').style.display = 'block';
 const halamanAwal = (location.hash || '').replace('#', '');
-if (['beranda','input','data','rekap','belum','pengaturan'].includes(halamanAwal)) tampilHalaman(halamanAwal);
+if (['beranda','input','data','rekap','belum'].includes(halamanAwal)) tampilHalaman(halamanAwal);
 muatData();
 </script>
 </body>
