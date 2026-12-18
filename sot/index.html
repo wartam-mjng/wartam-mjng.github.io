@@ -6,68 +6,114 @@
 <title>Pembayaran Uang SOT</title>
 <style>
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: #eef4f0; color: #1c2b26; }
-  header { background: #14532d; color: #fff; padding: 18px 16px; text-align: center; }
-  header h1 { margin: 0; font-size: 20px; }
-  header p { margin: 4px 0 0; font-size: 13px; opacity: .85; }
-  main { max-width: 960px; margin: 0 auto; padding: 16px; }
-  .kartu { background: #fff; border: 1px solid #dde7e1; border-radius: 14px; padding: 16px; margin-bottom: 16px; }
-  .kartu h2 { margin: 0 0 12px; font-size: 16px; color: #14532d; }
-  label { display: block; font-size: 13px; font-weight: 700; margin: 10px 0 4px; }
-  select, input[type=text], input[type=number], input[type=date], input[type=password] {
-    width: 100%; padding: 10px; font-size: 15px; border: 1.5px solid #c8d8ce; border-radius: 10px; background: #fbfdfc; }
-  .baris2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .baris3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
-  @media (max-width: 640px) { .baris2, .baris3 { grid-template-columns: 1fr; } }
-  button { border: 0; border-radius: 10px; padding: 11px 16px; font-size: 15px; font-weight: 700; cursor: pointer; }
-  .utama { background: #2e7d5b; color: #fff; width: 100%; margin-top: 14px; }
-  .kedua { background: #eef4f0; color: #14532d; border: 1.5px solid #c8d8ce; }
-  .kecil { padding: 5px 10px; font-size: 12.5px; border-radius: 8px; }
-  .hapus { background: #fdecec; color: #b3261e; }
-  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-  th, td { border: 1px solid #dde7e1; padding: 7px 9px; text-align: left; }
-  th { background: #eef4f0; color: #14532d; }
-  td.angka, th.angka { text-align: right; }
-  tr.total td { font-weight: 700; background: #f4f9f6; }
-  .lencana { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 11.5px; font-weight: 700; }
-  .lunas { background: #e2f2e7; color: #14532d; }
-  .sebagian { background: #fff4d6; color: #7a5b00; }
-  .belum { background: #fdecec; color: #b3261e; }
-  .pesan { display: none; border-radius: 10px; padding: 10px 12px; font-size: 14px; margin-top: 12px; }
-  .pesan.sukses { background: #e2f2e7; color: #14532d; }
-  .pesan.gagal { background: #fdecec; color: #b3261e; }
-  .ringkas { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-  .ringkas .kotak { background: #f4f9f6; border: 1px solid #dde7e1; border-radius: 12px; padding: 12px; }
-  .ringkas .nilai { font-size: 19px; font-weight: 700; color: #14532d; }
-  .ringkas .judul { font-size: 12px; color: #5b6f66; }
-  .gulir { overflow-x: auto; }
-  .demo { background: #fff4d6; color: #7a5b00; border-radius: 10px; padding: 10px 12px; font-size: 13.5px; margin-bottom: 16px; display: none; }
-  footer { text-align: center; font-size: 12px; color: #7a8b82; padding: 8px 0 24px; }
-
-  nav.menu { position: sticky; top: 0; z-index: 20; background: #14532d; display: flex; gap: 4px;
-    padding: 6px 10px; overflow-x: auto; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
-  nav.menu button { background: transparent; color: #d9ecdf; border-radius: 9px; padding: 9px 14px;
-    font-size: 14px; white-space: nowrap; }
-  nav.menu button.aktif { background: #ffffff; color: #14532d; }
+  :root {
+    --hijau-tua: #0d3b22; --hijau: #14532d; --hijau-muda: #2e7d5b; --emas: #c9a227;
+    --latar: #edf3ef; --kartu: #ffffff; --teks: #1c2b26; --redup: #5b6f66; --garis: #dce8df;
+  }
+  body { margin: 0; font-family: "Segoe UI", Arial, Helvetica, sans-serif; color: var(--teks);
+    background: linear-gradient(180deg, #e3efe6 0, var(--latar) 220px); min-height: 100vh; }
+  header { background: linear-gradient(120deg, var(--hijau-tua), var(--hijau) 55%, var(--hijau-muda));
+    color: #fff; padding: 22px 16px 20px; text-align: center; position: relative; overflow: hidden; }
+  header::after { content: ""; position: absolute; right: -60px; top: -60px; width: 190px; height: 190px;
+    border-radius: 50%; background: rgba(201,162,39,.22); }
+  header::before { content: ""; position: absolute; left: -40px; bottom: -70px; width: 150px; height: 150px;
+    border-radius: 50%; background: rgba(255,255,255,.08); }
+  header h1 { margin: 0; font-size: 23px; letter-spacing: .3px; position: relative; z-index: 1; }
+  header p { margin: 5px 0 0; font-size: 13.5px; opacity: .9; position: relative; z-index: 1; }
+  header .garis-emas { width: 64px; height: 3px; background: var(--emas); border-radius: 3px; margin: 10px auto 0; position: relative; z-index: 1; }
+  nav.menu { position: sticky; top: 0; z-index: 30; background: rgba(13,59,34,.97); backdrop-filter: blur(4px);
+    display: flex; gap: 6px; padding: 8px 10px; overflow-x: auto; box-shadow: 0 3px 12px rgba(13,59,34,.25); }
+  nav.menu button { background: transparent; color: #cfe6d7; border: 0; border-radius: 999px; padding: 9px 15px;
+    font-size: 14px; font-weight: 700; white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: all .18s; }
+  nav.menu button svg { width: 16px; height: 16px; flex: none; }
+  nav.menu button:hover { background: rgba(255,255,255,.12); color: #fff; }
+  nav.menu button.aktif { background: #fff; color: var(--hijau); box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+  main { max-width: 980px; margin: 0 auto; padding: 18px 14px 30px; }
   .halaman { display: none; }
-  .halaman.aktif { display: block; }
-  .ubin { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
-  .ubin button { background: #fff; border: 1.5px solid #c8d8ce; color: #14532d; border-radius: 14px;
-    padding: 16px 10px; font-size: 15px; text-align: center; }
-  .ubin button span { display: block; font-size: 12px; font-weight: 400; color: #5b6f66; margin-top: 4px; }
+  .halaman.aktif { display: block; animation: muncul .28s ease; }
+  @keyframes muncul { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .kartu { background: var(--kartu); border: 1px solid var(--garis); border-radius: 16px; padding: 18px;
+    margin-bottom: 16px; box-shadow: 0 3px 14px rgba(20,83,45,.07); }
+  .kartu h2 { margin: 0 0 14px; font-size: 16.5px; color: var(--hijau); display: flex; align-items: center; gap: 9px; }
+  .kartu h2::before { content: ""; width: 5px; height: 20px; border-radius: 3px; background: linear-gradient(180deg, var(--hijau-muda), var(--emas)); }
+  label { display: block; font-size: 13px; font-weight: 700; margin: 11px 0 5px; color: #27463a; }
+  select, input[type=text], input[type=number], input[type=date], input[type=password] {
+    width: 100%; padding: 11px 12px; font-size: 15px; border: 1.5px solid #c8d8ce; border-radius: 11px;
+    background: #fbfdfc; transition: border-color .15s, box-shadow .15s; }
+  select:focus, input:focus { outline: none; border-color: var(--hijau-muda); box-shadow: 0 0 0 3px rgba(46,125,91,.18); background: #fff; }
+  .baris2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .baris3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  @media (max-width: 640px) { .baris2, .baris3 { grid-template-columns: 1fr; } }
+  button { border: 0; border-radius: 11px; padding: 11px 16px; font-size: 15px; font-weight: 700; cursor: pointer; transition: all .15s; }
+  .utama { background: linear-gradient(120deg, var(--hijau-muda), var(--hijau)); color: #fff; width: 100%; margin-top: 16px;
+    box-shadow: 0 4px 12px rgba(20,83,45,.28); }
+  .utama:hover { filter: brightness(1.08); transform: translateY(-1px); }
+  .utama:active { transform: none; }
+  .kedua { background: #eef4f0; color: var(--hijau); border: 1.5px solid #c8d8ce; }
+  .kedua:hover { background: #e2efe6; }
+  .kecil { padding: 6px 11px; font-size: 12.5px; border-radius: 8px; }
+  .hapus { background: #fdecec; color: #b3261e; }
+  .hapus:hover { background: #fadede; }
+  .ubin { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .ubin button { background: #fff; border: 1.5px solid var(--garis); color: var(--hijau); border-radius: 16px;
+    padding: 18px 12px 15px; font-size: 15px; text-align: center; box-shadow: 0 3px 10px rgba(20,83,45,.06); }
+  .ubin button:hover { border-color: var(--hijau-muda); transform: translateY(-2px); box-shadow: 0 8px 18px rgba(20,83,45,.13); }
+  .ubin button svg { width: 26px; height: 26px; display: block; margin: 0 auto 7px; color: var(--hijau-muda); }
+  .ubin button span { display: block; font-size: 12px; font-weight: 400; color: var(--redup); margin-top: 4px; }
+  .ringkas { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .ringkas .kotak { border-radius: 14px; padding: 14px; border: 1px solid var(--garis); background: #f7fbf8; position: relative; overflow: hidden; }
+  .ringkas .kotak::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--hijau-muda); }
+  .ringkas .kotak.emas::before { background: var(--emas); }
+  .ringkas .kotak.merah::before { background: #d9534f; }
+  .ringkas .nilai { font-size: 20px; font-weight: 800; color: var(--hijau); }
+  .ringkas .judul { font-size: 12px; color: var(--redup); margin-bottom: 3px; }
+  .progres { margin-top: 14px; }
+  .progres .jalur { height: 12px; background: #e6efe8; border-radius: 999px; overflow: hidden; }
+  .progres .isi { height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, var(--hijau-muda), var(--emas)); transition: width .5s ease; }
+  .progres .teks { font-size: 12.5px; color: var(--redup); margin-top: 6px; }
+  .gulir { overflow-x: auto; border: 1px solid var(--garis); border-radius: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 560px; }
+  th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #e7f0e9; }
+  thead th { background: var(--hijau); color: #fff; position: sticky; top: 0; font-size: 12.5px; letter-spacing: .2px; }
+  tbody tr:nth-child(even) { background: #f6faf7; }
+  tbody tr:hover { background: #eaf4ec; }
+  td.angka, th.angka { text-align: right; }
+  tr.total td { font-weight: 800; background: #e9f4ec; color: var(--hijau); }
+  .lencana { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+  .lunas { background: #dcf2e3; color: #14532d; }
+  .sebagian { background: #fff0c2; color: #7a5b00; }
+  .belum { background: #fde0e0; color: #b3261e; }
+  .pesan { display: none; border-radius: 11px; padding: 11px 13px; font-size: 14px; margin-top: 12px; }
+  .pesan.sukses { background: #dcf2e3; color: #14532d; border: 1px solid #b5e2c3; }
+  .pesan.gagal { background: #fde0e0; color: #b3261e; border: 1px solid #f3bcbc; }
+  .demo { background: #fff4d6; color: #7a5b00; border: 1px solid #f0dfa0; border-radius: 12px; padding: 11px 13px; font-size: 13.5px; margin-bottom: 16px; display: none; }
+  footer { text-align: center; font-size: 12px; color: #7a8b82; padding: 6px 0 26px; }
+  nav.bawah { display: none; }
+  @media (max-width: 640px) {
+    nav.menu { display: none; }
+    nav.bawah { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+      background: #fff; border-top: 1px solid var(--garis); box-shadow: 0 -3px 14px rgba(13,59,34,.14); }
+    nav.bawah button { flex: 1; background: transparent; color: var(--redup); border-radius: 0; padding: 8px 2px 7px;
+      font-size: 10.5px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    nav.bawah button svg { width: 20px; height: 20px; }
+    nav.bawah button.aktif { color: var(--hijau); }
+    main { padding-bottom: 92px; }
+    header h1 { font-size: 20px; }
+  }
 </style>
 </head>
 <body>
 <header>
   <h1>Pembayaran Uang SOT</h1>
   <p id="nama-sekolah">SMPN 4 Majenang</p>
+  <div class="garis-emas"></div>
 </header>
 <nav class="menu" id="menu-utama">
-  <button data-halaman="beranda" class="aktif">Beranda</button>
-  <button data-halaman="input">Input Pembayaran</button>
-  <button data-halaman="data">Data Pembayaran</button>
-  <button data-halaman="rekap">Rekap per Kelas</button>
-  <button data-halaman="belum">Belum Lunas</button>
+  <button data-halaman="beranda" class="tombol-menu aktif"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg>Beranda</button>
+  <button data-halaman="input" class="tombol-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Input Pembayaran</button>
+  <button data-halaman="data" class="tombol-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 12h16M4 19h16"/></svg>Data Pembayaran</button>
+  <button data-halaman="rekap" class="tombol-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Rekap per Kelas</button>
+  <button data-halaman="belum" class="tombol-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Belum Lunas</button>
 </nav>
 
 <main>
@@ -112,10 +158,10 @@
   </div>
   <div class="halaman aktif" id="halaman-beranda">
   <div class="ubin">
-    <button data-halaman="input">Input Pembayaran<span>Catat pembayaran murid</span></button>
-    <button data-halaman="data">Data Pembayaran<span>Lihat &amp; saring transaksi</span></button>
-    <button data-halaman="rekap">Rekap per Kelas<span>Total tiap kelas</span></button>
-    <button data-halaman="belum">Belum Lunas<span>Daftar kekurangan murid</span></button>
+    <button data-halaman="input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Input Pembayaran<span>Catat pembayaran murid</span></button>
+    <button data-halaman="data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 12h16M4 19h16"/></svg>Data Pembayaran<span>Lihat &amp; saring transaksi</span></button>
+    <button data-halaman="rekap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Rekap per Kelas<span>Total tiap kelas</span></button>
+    <button data-halaman="belum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Belum Lunas<span>Daftar kekurangan murid</span></button>
   </div>
 <section class="kartu">
     <h2>PIN Petugas</h2>
@@ -127,12 +173,13 @@
   <section class="kartu">
     <h2>Ringkasan</h2>
     <div class="ringkas">
-      <div class="kotak"><div class="judul">Total Terkumpul</div><div class="nilai" id="r-total">Rp0</div></div>
+      <div class="kotak emas"><div class="judul">Total Terkumpul</div><div class="nilai" id="r-total">Rp0</div></div>
       <div class="kotak"><div class="judul">Transaksi</div><div class="nilai" id="r-transaksi">0</div></div>
       <div class="kotak"><div class="judul">Murid Sudah Bayar</div><div class="nilai" id="r-sudah">0</div></div>
-      <div class="kotak"><div class="judul">Murid Belum Bayar</div><div class="nilai" id="r-belum">0</div></div>
+      <div class="kotak merah"><div class="judul">Murid Belum Bayar</div><div class="nilai" id="r-belum">0</div></div>
       <div class="kotak"><div class="judul">Target per Murid</div><div class="nilai" id="r-target">-</div></div>
     </div>
+    <div class="progres"><div class="jalur"><div class="isi" id="r-progres-isi"></div></div><div class="teks" id="r-progres-teks"></div></div>
   </section>
 
   <section class="kartu">
@@ -222,6 +269,13 @@
 
   </div>
   </main>
+<nav class="bawah" id="menu-bawah">
+  <button data-halaman="beranda" class="tombol-menu aktif"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg>Beranda</button>
+  <button data-halaman="input" class="tombol-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Input</button>
+  <button data-halaman="data" class="tombol-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 12h16M4 19h16"/></svg>Data</button>
+  <button data-halaman="rekap" class="tombol-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Rekap</button>
+  <button data-halaman="belum" class="tombol-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Belum Lunas</button>
+</nav>
 <footer>Pembayaran Uang SOT — data tersimpan di Google Sheet</footer>
 
 <script>
@@ -363,6 +417,17 @@ function gambar() {
   document.getElementById('r-sudah').textContent = sudah + ' / ' + DATA.murid.length;
   document.getElementById('r-belum').textContent = DATA.murid.length - sudah;
   document.getElementById('r-target').textContent = DATA.target > 0 ? rupiah(DATA.target) : 'Tanpa target';
+  let persen, teksProgres;
+  if (DATA.target > 0 && DATA.murid.length) {
+    persen = Math.min(100, totalSemua / (DATA.target * DATA.murid.length) * 100);
+    teksProgres = 'Terkumpul ' + persen.toFixed(1).replace('.', ',') + '% dari target keseluruhan ' + rupiah(DATA.target * DATA.murid.length) + '.';
+  } else {
+    persen = DATA.murid.length ? sudah / DATA.murid.length * 100 : 0;
+    teksProgres = sudah + ' dari ' + DATA.murid.length + ' murid sudah membayar (' + persen.toFixed(1).replace('.', ',') + '%).';
+  }
+  document.getElementById('r-progres-isi').style.width = persen + '%';
+  document.getElementById('r-progres-teks').textContent = teksProgres;
+
 
   const hasil = pembayaranTerfilter();
   const tbody = document.querySelector('#tabel-bayar tbody');
@@ -476,7 +541,7 @@ document.getElementById('tombol-csv').addEventListener('click', () => {
 
 function tampilHalaman(nama) {
   document.querySelectorAll('.halaman').forEach(el => el.classList.toggle('aktif', el.id === 'halaman-' + nama));
-  document.querySelectorAll('#menu-utama button').forEach(b => b.classList.toggle('aktif', b.dataset.halaman === nama));
+  document.querySelectorAll('.tombol-menu').forEach(b => b.classList.toggle('aktif', b.dataset.halaman === nama));
   if (location.hash !== '#' + nama) history.replaceState(null, '', '#' + nama);
   window.scrollTo(0, 0);
 }
