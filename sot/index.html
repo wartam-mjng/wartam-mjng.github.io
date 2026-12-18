@@ -21,7 +21,7 @@
   header h1 { margin: 0; font-size: 23px; letter-spacing: .3px; position: relative; z-index: 1; }
   header p { margin: 5px 0 0; font-size: 13.5px; opacity: .9; position: relative; z-index: 1; }
   header .garis-emas { width: 64px; height: 3px; background: var(--emas); border-radius: 3px; margin: 10px auto 0; position: relative; z-index: 1; }
-  nav.menu { position: sticky; top: 0; z-index: 30; background: rgba(13,59,34,.97); backdrop-filter: blur(4px);
+  nav.menu { display: none; position: sticky; top: 0; z-index: 30; background: rgba(13,59,34,.97); backdrop-filter: blur(4px);
     display: flex; gap: 6px; padding: 8px 10px; overflow-x: auto; box-shadow: 0 3px 12px rgba(13,59,34,.25); }
   nav.menu button { background: transparent; color: #cfe6d7; border: 0; border-radius: 999px; padding: 9px 15px;
     font-size: 14px; font-weight: 700; white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: all .18s; }
@@ -88,33 +88,59 @@
   .pesan.gagal { background: #fde0e0; color: #b3261e; border: 1px solid #f3bcbc; }
   .demo { background: #fff4d6; color: #7a5b00; border: 1px solid #f0dfa0; border-radius: 12px; padding: 11px 13px; font-size: 13.5px; margin-bottom: 16px; display: none; }
   footer { text-align: center; font-size: 12px; color: #7a8b82; padding: 6px 0 26px; }
+
+  /* ===== Menu samping ===== */
+  #tombol-hamburger { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); z-index: 2;
+    background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.35); color: #fff;
+    width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; padding: 0; }
+  #tombol-hamburger:hover { background: rgba(255,255,255,.26); }
+  #tombol-hamburger svg { width: 22px; height: 22px; }
+  aside#samping { position: fixed; top: 0; left: 0; bottom: 0; width: 238px; z-index: 60;
+    background: linear-gradient(180deg, var(--hijau-tua), var(--hijau)); color: #fff;
+    transform: translateX(-100%); transition: transform .25s ease; box-shadow: 4px 0 18px rgba(13,59,34,.3);
+    display: flex; flex-direction: column; padding: 18px 12px; }
+  body.menu-buka aside#samping { transform: translateX(0); }
+  aside#samping .judul-samping { font-size: 15px; font-weight: 800; padding: 2px 10px 4px; }
+  aside#samping .sub-samping { font-size: 12px; opacity: .85; padding: 0 10px 14px; border-bottom: 1px solid rgba(255,255,255,.18); margin-bottom: 12px; }
+  aside#samping button.tombol-menu { display: flex; align-items: center; gap: 11px; width: 100%; text-align: left;
+    background: transparent; color: #cfe6d7; border-radius: 12px; padding: 12px; font-size: 14.5px; margin-bottom: 4px; }
+  aside#samping button.tombol-menu svg { width: 19px; height: 19px; flex: none; }
+  aside#samping button.tombol-menu:hover { background: rgba(255,255,255,.12); color: #fff; }
+  aside#samping button.tombol-menu.aktif { background: #fff; color: var(--hijau); }
+  aside#samping .kaki-samping { margin-top: auto; font-size: 11px; opacity: .75; padding: 10px; border-top: 1px solid rgba(255,255,255,.18); }
+  #tirai { position: fixed; inset: 0; background: rgba(10,30,20,.45); z-index: 55; display: none; }
+  @media (max-width: 899px) {
+    body.menu-buka #tirai { display: block; }
+  }
+  @media (min-width: 900px) {
+    header, main, footer { transition: margin-left .25s ease; }
+    body.menu-buka header, body.menu-buka main, body.menu-buka footer { margin-left: 238px; }
+  }
   nav.bawah { display: none; }
   @media (max-width: 640px) {
-    nav.menu { display: none; }
-    nav.bawah { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
-      background: #fff; border-top: 1px solid var(--garis); box-shadow: 0 -3px 14px rgba(13,59,34,.14); }
-    nav.bawah button { flex: 1; background: transparent; color: var(--redup); border-radius: 0; padding: 8px 2px 7px;
-      font-size: 10.5px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
-    nav.bawah button svg { width: 20px; height: 20px; }
-    nav.bawah button.aktif { color: var(--hijau); }
-    main { padding-bottom: 92px; }
+    main { padding-bottom: 30px; }
     header h1 { font-size: 20px; }
   }
 </style>
 </head>
 <body>
 <header>
+  <button id="tombol-hamburger" aria-label="Buka/tutup menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   <h1>Pembayaran Uang SOT</h1>
   <p id="nama-sekolah">SMPN 4 Majenang</p>
   <div class="garis-emas"></div>
 </header>
-<nav class="menu" id="menu-utama">
+<aside id="samping">
+  <div class="judul-samping">Menu Aplikasi SOT</div>
+  <div class="sub-samping" id="nama-sekolah-samping">SMPN 4 Majenang</div>
   <button data-halaman="beranda" class="tombol-menu aktif"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg>Beranda</button>
   <button data-halaman="input" class="tombol-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Input Pembayaran</button>
   <button data-halaman="data" class="tombol-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 12h16M4 19h16"/></svg>Data Pembayaran</button>
   <button data-halaman="rekap" class="tombol-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Rekap per Kelas</button>
   <button data-halaman="belum" class="tombol-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Belum Lunas</button>
-</nav>
+  <div class="kaki-samping">Pembayaran uang SOT murid SMPN 4 Majenang</div>
+</aside>
+<div id="tirai"></div>
 
 <main>
   <div class="demo" id="tanda-demo">Mode contoh: data di bawah hanya contoh dan tidak tersimpan. Isi WEBAPP_URL di file ini sesudah Aplikasi web Apps Script ter-deploy agar terhubung ke Google Sheet.</div>
@@ -141,15 +167,28 @@
       </div>
       <div>
         <label for="in-jumlah">Jumlah (Rp)</label>
-        <input type="number" id="in-jumlah" min="1" placeholder="Contoh: 50000">
+        <input type="text" id="in-jumlah" inputmode="numeric" placeholder="Contoh: 50.000">
       </div>
       <div>
-        <label for="in-keterangan">Keterangan</label>
-        <input type="text" id="in-keterangan" placeholder="Contoh: SOT Juli">
+        <label for="in-keterangan-pilihan">Keterangan</label>
+        <select id="in-keterangan-pilihan">
+          <option value="Sumbangan ke 1">Sumbangan ke 1</option>
+          <option value="Sumbangan ke 2">Sumbangan ke 2</option>
+          <option value="manual">Sumbangan ke ... (isi sendiri)</option>
+        </select>
+        <div id="bungkus-keterangan-manual" style="display:none;margin-top:8px">
+          <input type="number" id="in-keterangan-nomor" placeholder="Sumbangan ke berapa? Contoh: 3" min="1">
+        </div>
       </div>
     </div>
-    <label for="in-petugas">Petugas Penerima</label>
-    <input type="text" id="in-petugas" placeholder="Contoh: Budi Santoso, S.Pd.">
+    <label for="in-petugas-pilihan">Petugas Penerima</label>
+    <select id="in-petugas-pilihan">
+      <option value="Nanda Sylvia Maharani Nawang Wulan">Nanda Sylvia Maharani Nawang Wulan</option>
+      <option value="lainnya">Lainnya (isi sendiri)</option>
+    </select>
+    <div id="bungkus-petugas-manual" style="display:none;margin-top:8px">
+      <input type="text" id="in-petugas-manual" placeholder="Nama petugas penerima">
+    </div>
     <div id="info-murid" style="font-size:13.5px;color:#5b6f66;margin-top:10px"></div>
     <button class="utama" id="tombol-simpan">Simpan Pembayaran</button>
     <div class="pesan" id="pesan-simpan"></div>
@@ -263,13 +302,6 @@
 
   </div>
   </main>
-<nav class="bawah" id="menu-bawah">
-  <button data-halaman="beranda" class="tombol-menu aktif"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg>Beranda</button>
-  <button data-halaman="input" class="tombol-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Input</button>
-  <button data-halaman="data" class="tombol-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 12h16M4 19h16"/></svg>Data</button>
-  <button data-halaman="rekap" class="tombol-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Rekap</button>
-  <button data-halaman="belum" class="tombol-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Belum Lunas</button>
-</nav>
 <footer>Pembayaran Uang SOT — data tersimpan di Google Sheet</footer>
 
 <script>
@@ -481,6 +513,17 @@ function tampilPesan(teks, sukses) {
   el.style.display = 'block';
 }
 
+document.getElementById('in-jumlah').addEventListener('input', e => {
+  const angka = e.target.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+  e.target.value = angka ? Number(angka).toLocaleString('id-ID') : '';
+});
+document.getElementById('in-keterangan-pilihan').addEventListener('change', e => {
+  document.getElementById('bungkus-keterangan-manual').style.display = e.target.value === 'manual' ? 'block' : 'none';
+});
+document.getElementById('in-petugas-pilihan').addEventListener('change', e => {
+  document.getElementById('bungkus-petugas-manual').style.display = e.target.value === 'lainnya' ? 'block' : 'none';
+});
+
 document.getElementById('tombol-simpan').addEventListener('click', async () => {
   const isi = {
     aksi: 'tambah',
@@ -534,7 +577,13 @@ function tampilHalaman(nama) {
   if (location.hash !== '#' + nama) history.replaceState(null, '', '#' + nama);
   window.scrollTo(0, 0);
 }
-document.querySelectorAll('[data-halaman]').forEach(b => b.addEventListener('click', () => tampilHalaman(b.dataset.halaman)));
+document.querySelectorAll('[data-halaman]').forEach(b => b.addEventListener('click', () => {
+  tampilHalaman(b.dataset.halaman);
+  if (window.innerWidth < 900) document.body.classList.remove('menu-buka');
+}));
+document.getElementById('tombol-hamburger').addEventListener('click', () => document.body.classList.toggle('menu-buka'));
+document.getElementById('tirai').addEventListener('click', () => document.body.classList.remove('menu-buka'));
+if (window.innerWidth >= 900) document.body.classList.add('menu-buka');
 
 const kini = new Date();
 document.getElementById('in-tanggal').value =
