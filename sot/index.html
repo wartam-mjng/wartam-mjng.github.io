@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pembayaran Uang SOT</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: #eef4f0; color: #1c2b26; }
+  header { background: #14532d; color: #fff; padding: 18px 16px; text-align: center; }
+  header h1 { margin: 0; font-size: 20px; }
+  header p { margin: 4px 0 0; font-size: 13px; opacity: .85; }
+  main { max-width: 960px; margin: 0 auto; padding: 16px; }
+  .kartu { background: #fff; border: 1px solid #dde7e1; border-radius: 14px; padding: 16px; margin-bottom: 16px; }
+  .kartu h2 { margin: 0 0 12px; font-size: 16px; color: #14532d; }
+  label { display: block; font-size: 13px; font-weight: 700; margin: 10px 0 4px; }
+  select, input[type=text], input[type=number], input[type=date], input[type=password] {
+    width: 100%; padding: 10px; font-size: 15px; border: 1.5px solid #c8d8ce; border-radius: 10px; background: #fbfdfc; }
+  .baris2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .baris3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  @media (max-width: 640px) { .baris2, .baris3 { grid-template-columns: 1fr; } }
+  button { border: 0; border-radius: 10px; padding: 11px 16px; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .utama { background: #2e7d5b; color: #fff; width: 100%; margin-top: 14px; }
+  .kedua { background: #eef4f0; color: #14532d; border: 1.5px solid #c8d8ce; }
+  .kecil { padding: 5px 10px; font-size: 12.5px; border-radius: 8px; }
+  .hapus { background: #fdecec; color: #b3261e; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { border: 1px solid #dde7e1; padding: 7px 9px; text-align: left; }
+  th { background: #eef4f0; color: #14532d; }
+  td.angka, th.angka { text-align: right; }
+  tr.total td { font-weight: 700; background: #f4f9f6; }
+  .lencana { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 11.5px; font-weight: 700; }
+  .lunas { background: #e2f2e7; color: #14532d; }
+  .sebagian { background: #fff4d6; color: #7a5b00; }
+  .belum { background: #fdecec; color: #b3261e; }
+  .pesan { display: none; border-radius: 10px; padding: 10px 12px; font-size: 14px; margin-top: 12px; }
+  .pesan.sukses { background: #e2f2e7; color: #14532d; }
+  .pesan.gagal { background: #fdecec; color: #b3261e; }
+  .ringkas { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .ringkas .kotak { background: #f4f9f6; border: 1px solid #dde7e1; border-radius: 12px; padding: 12px; }
+  .ringkas .nilai { font-size: 19px; font-weight: 700; color: #14532d; }
+  .ringkas .judul { font-size: 12px; color: #5b6f66; }
+  .gulir { overflow-x: auto; }
+  .demo { background: #fff4d6; color: #7a5b00; border-radius: 10px; padding: 10px 12px; font-size: 13.5px; margin-bottom: 16px; display: none; }
+  footer { text-align: center; font-size: 12px; color: #7a8b82; padding: 8px 0 24px; }
+
+  nav.menu { position: sticky; top: 0; z-index: 20; background: #14532d; display: flex; gap: 4px;
+    padding: 6px 10px; overflow-x: auto; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+  nav.menu button { background: transparent; color: #d9ecdf; border-radius: 9px; padding: 9px 14px;
+    font-size: 14px; white-space: nowrap; }
+  nav.menu button.aktif { background: #ffffff; color: #14532d; }
+  .halaman { display: none; }
+  .halaman.aktif { display: block; }
+  .ubin { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .ubin button { background: #fff; border: 1.5px solid #c8d8ce; color: #14532d; border-radius: 14px;
+    padding: 16px 10px; font-size: 15px; text-align: center; }
+  .ubin button span { display: block; font-size: 12px; font-weight: 400; color: #5b6f66; margin-top: 4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Pembayaran Uang SOT</h1>
+  <p id="nama-sekolah">SMPN 4 Majenang</p>
+</header>
+<nav class="menu" id="menu-utama">
+  <button data-halaman="beranda" class="aktif">Beranda</button>
+  <button data-halaman="input">Input Pembayaran</button>
+  <button data-halaman="data">Data Pembayaran</button>
+  <button data-halaman="rekap">Rekap per Kelas</button>
+  <button data-halaman="belum">Belum Lunas</button>
+  <button data-halaman="pengaturan">Pengaturan</button>
+</nav>
+
+<main>
+  <div class="demo" id="tanda-demo">Mode contoh: data di bawah hanya contoh dan tidak tersimpan. Isi WEBAPP_URL di file ini sesudah Aplikasi web Apps Script ter-deploy agar terhubung ke Google Sheet.</div>
+
+  
+
+  <div class="halaman" id="halaman-input">
+  <section class="kartu">
+    <h2>Input Pembayaran</h2>
+    <div class="baris2">
+      <div>
+        <label for="in-kelas">Kelas</label>
+        <select id="in-kelas"></select>
+      </div>
+      <div>
+        <label for="in-nama">Nama Murid</label>
+        <select id="in-nama"></select>
+      </div>
+    </div>
+    <div class="baris3">
+      <div>
+        <label for="in-tanggal">Tanggal</label>
+        <input type="date" id="in-tanggal">
+      </div>
+      <div>
+        <label for="in-jumlah">Jumlah (Rp)</label>
+        <input type="number" id="in-jumlah" min="1" placeholder="Contoh: 50000">
+      </div>
+      <div>
+        <label for="in-keterangan">Keterangan</label>
+        <input type="text" id="in-keterangan" placeholder="Contoh: SOT Juli">
+      </div>
+    </div>
+    <label for="in-petugas">Petugas Penerima</label>
+    <input type="text" id="in-petugas" placeholder="Contoh: Budi Santoso, S.Pd.">
+    <div id="info-murid" style="font-size:13.5px;color:#5b6f66;margin-top:10px"></div>
+    <button class="utama" id="tombol-simpan">Simpan Pembayaran</button>
+    <div class="pesan" id="pesan-simpan"></div>
+  </section>
+
+  </div>
+  <div class="halaman aktif" id="halaman-beranda">
+  <div class="ubin">
+    <button data-halaman="input">Input Pembayaran<span>Catat pembayaran murid</span></button>
+    <button data-halaman="data">Data Pembayaran<span>Lihat &amp; saring transaksi</span></button>
+    <button data-halaman="rekap">Rekap per Kelas<span>Total tiap kelas</span></button>
+    <button data-halaman="belum">Belum Lunas<span>Daftar kekurangan murid</span></button>
+    <button data-halaman="pengaturan">Pengaturan<span>PIN &amp; info aplikasi</span></button>
+  </div>
+  <section class="kartu">
+    <h2>Ringkasan</h2>
+    <div class="ringkas">
+      <div class="kotak"><div class="judul">Total Terkumpul</div><div class="nilai" id="r-total">Rp0</div></div>
+      <div class="kotak"><div class="judul">Transaksi</div><div class="nilai" id="r-transaksi">0</div></div>
+      <div class="kotak"><div class="judul">Murid Sudah Bayar</div><div class="nilai" id="r-sudah">0</div></div>
+      <div class="kotak"><div class="judul">Murid Belum Bayar</div><div class="nilai" id="r-belum">0</div></div>
+      <div class="kotak"><div class="judul">Target per Murid</div><div class="nilai" id="r-target">-</div></div>
+    </div>
+  </section>
+
+  <section class="kartu">
+    <h2>Transaksi Terakhir</h2>
+    <div class="gulir"><table id="tabel-terakhir"><thead><tr><th>Tanggal</th><th>Nama</th><th>Kelas</th><th class="angka">Jumlah (Rp)</th><th>Keterangan</th></tr></thead><tbody></tbody></table></div>
+  </section>
+  </div>
+  <div class="halaman" id="halaman-data">
+  <section class="kartu">
+    <h2>Data Pembayaran</h2>
+    <div class="baris3">
+      <div>
+        <label for="f-kelas">Filter Kelas</label>
+        <select id="f-kelas"><option value="">Semua kelas</option></select>
+      </div>
+      <div>
+        <label for="f-status">Filter Status Murid</label>
+        <select id="f-status">
+          <option value="">Semua status</option>
+          <option value="lunas">Lunas</option>
+          <option value="sebagian">Sebagian</option>
+          <option value="belum">Belum bayar</option>
+        </select>
+      </div>
+      <div>
+        <label for="f-cari">Cari Nama / Keterangan</label>
+        <input type="text" id="f-cari" placeholder="Ketik untuk menyaring...">
+      </div>
+    </div>
+    <div class="baris2">
+      <div>
+        <label for="f-dari">Tanggal Dari</label>
+        <input type="date" id="f-dari">
+      </div>
+      <div>
+        <label for="f-sampai">Tanggal Sampai</label>
+        <input type="date" id="f-sampai">
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+      <button class="kedua kecil" id="tombol-reset-filter">Reset Filter</button>
+      <button class="kedua kecil" id="tombol-csv">Unduh CSV Hasil Filter</button>
+      <button class="kedua kecil" id="tombol-muat">Muat Ulang Data</button>
+    </div>
+    <div class="gulir" style="margin-top:12px">
+      <table id="tabel-bayar">
+        <thead><tr><th>Tanggal</th><th>Nama</th><th>Kelas</th><th class="angka">Jumlah (Rp)</th><th>Keterangan</th><th>Status Murid</th><th>Petugas</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div id="info-filter" style="font-size:13px;color:#5b6f66;margin-top:8px"></div>
+  </section>
+
+  </div>
+  <div class="halaman" id="halaman-rekap">
+  <section class="kartu">
+    <h2>Rekap per Kelas</h2>
+    <div class="gulir">
+      <table id="tabel-rekap">
+        <thead><tr><th>Kelas</th><th class="angka">Murid</th><th class="angka">Sudah Bayar</th><th class="angka">Belum Bayar</th><th class="angka">Total Terkumpul (Rp)</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  </div>
+  <div class="halaman" id="halaman-belum">
+  <section class="kartu">
+    <h2>Murid Belum Lunas</h2>
+    <div class="baris2">
+      <div>
+        <label for="b-kelas">Kelas</label>
+        <select id="b-kelas"><option value="">Semua kelas</option></select>
+      </div>
+      <div>
+        <label for="b-cari">Cari Nama</label>
+        <input type="text" id="b-cari" placeholder="Ketik nama...">
+      </div>
+    </div>
+    <div class="gulir" style="margin-top:12px">
+      <table id="tabel-belum">
+        <thead><tr><th>Nama</th><th>Kelas</th><th class="angka">Sudah Dibayar (Rp)</th><th class="angka">Kekurangan (Rp)</th><th>Status</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  </div>
+  <div class="halaman" id="halaman-pengaturan">
+  <section class="kartu">
+    <h2>PIN Petugas</h2>
+    <label for="in-pin">PIN (diisi bila PIN diatur di sheet Pengaturan)</label>
+    <input type="password" id="in-pin" placeholder="Contoh: 246810" autocomplete="off">
+    <div style="font-size:13px;color:#5b6f66;margin-top:6px">PIN menjaga data pembayaran agar tidak bisa dibaca atau dihapus orang yang hanya memegang tautan aplikasi. PIN tersimpan hanya selama tab ini terbuka.</div>
+  </section>
+  <section class="kartu">
+    <h2>Info Aplikasi</h2>
+    <table>
+      <tr><th style="width:200px">Sekolah</th><td id="info-sekolah">-</td></tr>
+      <tr><th>Target per Murid</th><td id="info-target">-</td></tr>
+      <tr><th>Jumlah Murid Terdaftar</th><td id="info-murid-jumlah">-</td></tr>
+      <tr><th>Database</th><td>Google Sheet (sheet Murid, Pembayaran, Pengaturan)</td></tr>
+    </table>
+    <div style="font-size:13.5px;color:#5b6f66;margin-top:10px">Target SOT dan PIN petugas diubah di sheet Pengaturan pada Google Sheet database. Sesudah mengubahnya, ketuk Muat Ulang Data.</div>
+    <button class="kedua" id="tombol-muat-2" style="margin-top:12px">Muat Ulang Data</button>
+  </section>
+  </div>
+</main>
+<footer>Pembayaran Uang SOT — data tersimpan di Google Sheet</footer>
+
+<script>
+// Tempel URL Aplikasi web Apps Script di sini sesudah deploy.
+const WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwDaXeNWKaDoPB6JawywL2yqzwslIDFeMN2-lL-R5V0u3q5ZJ77AS_o--AIaZ-wfA_M/exec';
+
+let DATA = { murid: [], pembayaran: [], target: 0, sekolah: 'SMPN 4 Majenang' };
+const DEMO = !WEBAPP_URL;
+
+const rupiah = n => 'Rp' + Number(n || 0).toLocaleString('id-ID');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function dataDemo() {
+  return {
+    murid: [
+      { nama: 'Contoh Nama Murid', kelas: '7A' }, { nama: 'Contoh Nama Murid Dua', kelas: '7A' },
+      { nama: 'Contoh Nama Murid Tiga', kelas: '8B' }, { nama: 'Contoh Nama Murid Empat', kelas: '8B' },
+      { nama: 'Contoh Nama Murid Lima', kelas: '9C' }
+    ],
+    pembayaran: [
+      { id: 'demo-1', tanggal: '2026-07-10', nama: 'Contoh Nama Murid', kelas: '7A', jumlah: 50000, keterangan: 'SOT Juli', petugas: 'Budi Santoso, S.Pd.' },
+      { id: 'demo-2', tanggal: '2026-08-10', nama: 'Contoh Nama Murid', kelas: '7A', jumlah: 50000, keterangan: 'SOT Agustus', petugas: 'Budi Santoso, S.Pd.' },
+      { id: 'demo-3', tanggal: '2026-07-12', nama: 'Contoh Nama Murid Tiga', kelas: '8B', jumlah: 100000, keterangan: 'SOT Juli-Agustus', petugas: 'Budi Santoso, S.Pd.' }
+    ],
+    target: 100000, sekolah: 'SMPN 4 Majenang'
+  };
+}
+
+function pinPetugas() {
+  return document.getElementById('in-pin').value.trim();
+}
+
+async function muatData() {
+  if (DEMO) { if (!DATA.murid.length) DATA = dataDemo(); gambar(); return; }
+  try {
+    const r = await fetch(WEBAPP_URL + '?aksi=data&pin=' + encodeURIComponent(pinPetugas()));
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.pesan || 'Gagal memuat data');
+    DATA = j; gambar();
+  } catch (e) {
+    tampilPesan('Gagal memuat data dari Google Sheet: ' + e.message, false);
+  }
+}
+
+async function kirim(isi) {
+  if (DEMO) {
+    if (isi.aksi === 'tambah') DATA.pembayaran.push({ id: 'demo-' + Date.now(), ...isi });
+    if (isi.aksi === 'hapus') DATA.pembayaran = DATA.pembayaran.filter(p => p.id !== isi.id);
+    return { ok: true };
+  }
+  const r = await fetch(WEBAPP_URL, { method: 'POST', body: JSON.stringify({ ...isi, pin: pinPetugas() }) });
+  return r.json();
+}
+
+function daftarKelas() {
+  return [...new Set(DATA.murid.map(m => m.kelas))].sort((a, b) => a.localeCompare(b, 'id', { numeric: true }));
+}
+
+function totalPerMurid() {
+  const peta = {};
+  DATA.pembayaran.forEach(p => { peta[p.nama + '|' + p.kelas] = (peta[p.nama + '|' + p.kelas] || 0) + Number(p.jumlah || 0); });
+  return peta;
+}
+
+function statusMurid(total) {
+  if (DATA.target > 0) {
+    if (total >= DATA.target) return 'lunas';
+    if (total > 0) return 'sebagian';
+    return 'belum';
+  }
+  return total > 0 ? 'lunas' : 'belum';
+}
+
+function lencana(status) {
+  const teks = { lunas: 'Lunas', sebagian: 'Sebagian', belum: 'Belum bayar' }[status];
+  return '<span class="lencana ' + status + '">' + teks + '</span>';
+}
+
+function isiPilihanKelas() {
+  const kelas = daftarKelas();
+  const opsi = kelas.map(k => '<option value="' + esc(k) + '">' + esc(k) + '</option>').join('');
+  const inK = document.getElementById('in-kelas');
+  const simpan = inK.value;
+  inK.innerHTML = opsi;
+  if (kelas.includes(simpan)) inK.value = simpan;
+  ['f-kelas', 'b-kelas'].forEach(id => {
+    const el = document.getElementById(id);
+    const v = el.value;
+    el.innerHTML = '<option value="">Semua kelas</option>' + opsi;
+    el.value = v;
+  });
+  isiPilihanNama();
+}
+
+function isiPilihanNama() {
+  const k = document.getElementById('in-kelas').value;
+  const nama = DATA.murid.filter(m => m.kelas === k).map(m => m.nama).sort((a, b) => a.localeCompare(b, 'id'));
+  document.getElementById('in-nama').innerHTML = nama.map(n => '<option value="' + esc(n) + '">' + esc(n) + '</option>').join('');
+  infoMuridTerpilih();
+}
+
+function infoMuridTerpilih() {
+  const nama = document.getElementById('in-nama').value;
+  const kelas = document.getElementById('in-kelas').value;
+  const el = document.getElementById('info-murid');
+  if (!nama) { el.textContent = ''; return; }
+  const total = totalPerMurid()[nama + '|' + kelas] || 0;
+  let teks = 'Sudah dibayar: ' + rupiah(total);
+  if (DATA.target > 0) teks += ' dari target ' + rupiah(DATA.target) + ' — kekurangan ' + rupiah(Math.max(DATA.target - total, 0));
+  el.textContent = teks;
+}
+
+function pembayaranTerfilter() {
+  const fk = document.getElementById('f-kelas').value;
+  const fs = document.getElementById('f-status').value;
+  const cari = document.getElementById('f-cari').value.trim().toLowerCase();
+  const dari = document.getElementById('f-dari').value;
+  const sampai = document.getElementById('f-sampai').value;
+  const total = totalPerMurid();
+  return DATA.pembayaran.filter(p => {
+    if (fk && p.kelas !== fk) return false;
+    if (fs && statusMurid(total[p.nama + '|' + p.kelas] || 0) !== fs) return false;
+    if (cari && !(p.nama + ' ' + p.keterangan + ' ' + p.petugas).toLowerCase().includes(cari)) return false;
+    if (dari && p.tanggal < dari) return false;
+    if (sampai && p.tanggal > sampai) return false;
+    return true;
+  }).sort((a, b) => (a.tanggal + a.nama).localeCompare(b.tanggal + b.nama));
+}
+
+function gambar() {
+  document.getElementById('nama-sekolah').textContent = DATA.sekolah || 'SMPN 4 Majenang';
+  isiPilihanKelas();
+
+  const total = totalPerMurid();
+  const totalSemua = DATA.pembayaran.reduce((s, p) => s + Number(p.jumlah || 0), 0);
+  const sudah = DATA.murid.filter(m => (total[m.nama + '|' + m.kelas] || 0) > 0).length;
+  document.getElementById('r-total').textContent = rupiah(totalSemua);
+  document.getElementById('r-transaksi').textContent = DATA.pembayaran.length;
+  document.getElementById('r-sudah').textContent = sudah + ' / ' + DATA.murid.length;
+  document.getElementById('r-belum').textContent = DATA.murid.length - sudah;
+  document.getElementById('r-target').textContent = DATA.target > 0 ? rupiah(DATA.target) : 'Tanpa target';
+
+  const hasil = pembayaranTerfilter();
+  const tbody = document.querySelector('#tabel-bayar tbody');
+  tbody.innerHTML = hasil.map(p =>
+    '<tr><td>' + esc(p.tanggal) + '</td><td>' + esc(p.nama) + '</td><td>' + esc(p.kelas) + '</td>' +
+    '<td class="angka">' + Number(p.jumlah).toLocaleString('id-ID') + '</td><td>' + esc(p.keterangan) + '</td>' +
+    '<td>' + lencana(statusMurid(total[p.nama + '|' + p.kelas] || 0)) + '</td><td>' + esc(p.petugas) + '</td>' +
+    '<td><button class="kecil hapus" data-hapus="' + esc(p.id) + '">Hapus</button></td></tr>'
+  ).join('') || '<tr><td colspan="8">Tidak ada data yang cocok dengan filter.</td></tr>';
+  const totalFilter = hasil.reduce((s, p) => s + Number(p.jumlah || 0), 0);
+  document.getElementById('info-filter').textContent =
+    'Menampilkan ' + hasil.length + ' dari ' + DATA.pembayaran.length + ' transaksi — total hasil filter ' + rupiah(totalFilter) + '.';
+
+  document.querySelectorAll('[data-hapus]').forEach(b => b.addEventListener('click', async () => {
+    if (!confirm('Hapus transaksi ini? Data di Google Sheet ikut terhapus.')) return;
+    const j = await kirim({ aksi: 'hapus', id: b.dataset.hapus });
+    if (j.ok) { tampilPesan('Transaksi terhapus.', true); muatData(); }
+    else tampilPesan('Gagal menghapus: ' + (j.pesan || ''), false);
+  }));
+
+  const rekap = daftarKelas().map(k => {
+    const muridK = DATA.murid.filter(m => m.kelas === k);
+    const sudahK = muridK.filter(m => (total[m.nama + '|' + m.kelas] || 0) > 0).length;
+    const totalK = DATA.pembayaran.filter(p => p.kelas === k).reduce((s, p) => s + Number(p.jumlah || 0), 0);
+    return { k, n: muridK.length, sudahK, totalK };
+  });
+  document.querySelector('#tabel-rekap tbody').innerHTML = rekap.map(r =>
+    '<tr><td>' + esc(r.k) + '</td><td class="angka">' + r.n + '</td><td class="angka">' + r.sudahK + '</td>' +
+    '<td class="angka">' + (r.n - r.sudahK) + '</td><td class="angka">' + r.totalK.toLocaleString('id-ID') + '</td></tr>'
+  ).join('') + '<tr class="total"><td>Semua kelas</td><td class="angka">' + DATA.murid.length + '</td><td class="angka">' + sudah +
+    '</td><td class="angka">' + (DATA.murid.length - sudah) + '</td><td class="angka">' + totalSemua.toLocaleString('id-ID') + '</td></tr>';
+
+  const bk = document.getElementById('b-kelas').value;
+  const bc = document.getElementById('b-cari').value.trim().toLowerCase();
+  const belum = DATA.murid.filter(m => {
+    const t = total[m.nama + '|' + m.kelas] || 0;
+    if (statusMurid(t) === 'lunas') return false;
+    if (bk && m.kelas !== bk) return false;
+    if (bc && !m.nama.toLowerCase().includes(bc)) return false;
+    return true;
+  }).sort((a, b) => (a.kelas + a.nama).localeCompare(b.kelas + b.nama, 'id', { numeric: true }));
+  document.querySelector('#tabel-belum tbody').innerHTML = belum.map(m => {
+    const t = total[m.nama + '|' + m.kelas] || 0;
+    const kurang = DATA.target > 0 ? Math.max(DATA.target - t, 0) : 0;
+    return '<tr><td>' + esc(m.nama) + '</td><td>' + esc(m.kelas) + '</td><td class="angka">' + t.toLocaleString('id-ID') +
+      '</td><td class="angka">' + (DATA.target > 0 ? kurang.toLocaleString('id-ID') : '-') + '</td><td>' + lencana(statusMurid(t)) + '</td></tr>';
+  }).join('') || '<tr><td colspan="5">Tidak ada murid belum lunas pada filter ini.</td></tr>';
+
+  const terakhir = [...DATA.pembayaran].sort((a, b) => (b.tanggal + b.nama).localeCompare(a.tanggal + a.nama)).slice(0, 5);
+  document.querySelector('#tabel-terakhir tbody').innerHTML = terakhir.map(p =>
+    '<tr><td>' + esc(p.tanggal) + '</td><td>' + esc(p.nama) + '</td><td>' + esc(p.kelas) + '</td>' +
+    '<td class="angka">' + Number(p.jumlah).toLocaleString('id-ID') + '</td><td>' + esc(p.keterangan) + '</td></tr>'
+  ).join('') || '<tr><td colspan="5">Belum ada transaksi.</td></tr>';
+  document.getElementById('info-sekolah').textContent = DATA.sekolah || '-';
+  document.getElementById('info-target').textContent = DATA.target > 0 ? rupiah(DATA.target) : 'Tanpa target';
+  document.getElementById('info-murid-jumlah').textContent = DATA.murid.length + ' murid';
+}
+
+
+function tampilPesan(teks, sukses) {
+  const el = document.getElementById('pesan-simpan');
+  el.textContent = teks;
+  el.className = 'pesan ' + (sukses ? 'sukses' : 'gagal');
+  el.style.display = 'block';
+}
+
+document.getElementById('tombol-simpan').addEventListener('click', async () => {
+  const isi = {
+    aksi: 'tambah',
+    kelas: document.getElementById('in-kelas').value,
+    nama: document.getElementById('in-nama').value,
+    tanggal: document.getElementById('in-tanggal').value,
+    jumlah: Number(document.getElementById('in-jumlah').value),
+    keterangan: document.getElementById('in-keterangan').value.trim(),
+    petugas: document.getElementById('in-petugas').value.trim()
+  };
+  if (!isi.nama || !isi.tanggal || !(isi.jumlah > 0)) {
+    tampilPesan('Lengkapi nama murid, tanggal, dan jumlah pembayaran.', false); return;
+  }
+  const j = await kirim(isi);
+  if (j.ok) {
+    tampilPesan('Pembayaran ' + isi.nama + ' sebesar ' + rupiah(isi.jumlah) + ' tersimpan.', true);
+    document.getElementById('in-jumlah').value = '';
+    document.getElementById('in-keterangan').value = '';
+    muatData();
+  } else tampilPesan('Gagal menyimpan: ' + (j.pesan || ''), false);
+});
+
+['f-kelas', 'f-status', 'f-cari', 'f-dari', 'f-sampai', 'b-kelas', 'b-cari'].forEach(id => {
+  document.getElementById(id).addEventListener('input', gambar);
+  document.getElementById(id).addEventListener('change', gambar);
+});
+document.getElementById('in-kelas').addEventListener('change', isiPilihanNama);
+document.getElementById('in-nama').addEventListener('change', infoMuridTerpilih);
+document.getElementById('tombol-reset-filter').addEventListener('click', () => {
+  ['f-kelas', 'f-status', 'f-cari', 'f-dari', 'f-sampai'].forEach(id => document.getElementById(id).value = '');
+  gambar();
+});
+document.getElementById('tombol-muat').addEventListener('click', muatData);
+document.getElementById('tombol-muat-2').addEventListener('click', muatData);
+document.getElementById('tombol-csv').addEventListener('click', () => {
+  const hasil = pembayaranTerfilter();
+  const total = totalPerMurid();
+  const baris = [['Tanggal', 'Nama', 'Kelas', 'Jumlah', 'Keterangan', 'Status Murid', 'Petugas']];
+  hasil.forEach(p => baris.push([p.tanggal, p.nama, p.kelas, p.jumlah, p.keterangan,
+    { lunas: 'Lunas', sebagian: 'Sebagian', belum: 'Belum bayar' }[statusMurid(total[p.nama + '|' + p.kelas] || 0)], p.petugas]));
+  const csv = baris.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(';')).join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = 'pembayaran-sot.csv';
+  a.click();
+});
+
+
+function tampilHalaman(nama) {
+  document.querySelectorAll('.halaman').forEach(el => el.classList.toggle('aktif', el.id === 'halaman-' + nama));
+  document.querySelectorAll('#menu-utama button').forEach(b => b.classList.toggle('aktif', b.dataset.halaman === nama));
+  if (location.hash !== '#' + nama) history.replaceState(null, '', '#' + nama);
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('[data-halaman]').forEach(b => b.addEventListener('click', () => tampilHalaman(b.dataset.halaman)));
+
+document.getElementById('in-pin').value = sessionStorage.getItem('sot-pin') || '';
+document.getElementById('in-pin').addEventListener('input', e => sessionStorage.setItem('sot-pin', e.target.value.trim()));
+const kini = new Date();
+document.getElementById('in-tanggal').value =
+  kini.getFullYear() + '-' + String(kini.getMonth() + 1).padStart(2, '0') + '-' + String(kini.getDate()).padStart(2, '0');
+if (DEMO) document.getElementById('tanda-demo').style.display = 'block';
+const halamanAwal = (location.hash || '').replace('#', '');
+if (['beranda','input','data','rekap','belum','pengaturan'].includes(halamanAwal)) tampilHalaman(halamanAwal);
+muatData();
+</script>
+</body>
+</html>
