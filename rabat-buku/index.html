@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rabat Buku Rangkuman Materi — Koperasi Mandiri SMPN 4 Majenang</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", Arial, sans-serif; background: #eef3f1; color: #1c2b26; min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 24px 14px; }
+  .kotak { background: #fff; border-radius: 14px; box-shadow: 0 6px 24px rgba(20,60,45,.14); width: 100%; max-width: 460px; padding: 28px 26px; }
+  .kepala { text-align: center; margin-bottom: 20px; }
+  .kepala .koperasi { font-size: 13px; letter-spacing: 2px; color: #2e7d5b; font-weight: 700; text-transform: uppercase; }
+  .kepala h1 { font-size: 21px; margin: 6px 0 2px; color: #14532d; }
+  .kepala p { font-size: 13px; color: #5b6f66; }
+  label { display: block; font-size: 13px; font-weight: 600; margin: 14px 0 5px; }
+  select, input { width: 100%; padding: 11px 12px; border: 1.5px solid #c8d8d0; border-radius: 9px; font-size: 15px; background: #fbfdfc; }
+  select:focus, input:focus { outline: none; border-color: #2e7d5b; }
+  button { width: 100%; padding: 12px; border: none; border-radius: 9px; background: #2e7d5b; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 18px; }
+  button:hover { background: #256a4c; }
+  button.sekunder { background: #e7efea; color: #14532d; margin-top: 10px; }
+  button.sekunder:hover { background: #d9e6dd; }
+  .galat { display: none; background: #fdecec; color: #a11; border: 1px solid #f3c2c2; border-radius: 9px; padding: 10px 12px; font-size: 13.5px; margin-top: 14px; text-align: center; }
+  #layar-slip { display: none; }
+  canvas { width: 100%; height: auto; border: 1px solid #dde7e1; border-radius: 10px; margin-top: 6px; }
+  .catatan { font-size: 12px; color: #7a8b82; text-align: center; margin-top: 16px; line-height: 1.5; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { border: 1px solid #dde7e1; padding: 7px 9px; text-align: left; }
+  th { background: #eef4f0; color: #14532d; }
+  tr.total td { font-weight: 700; background: #f4f9f6; }
+</style>
+</head>
+<body>
+<div class="kotak">
+  <div class="kepala">
+    <div class="koperasi">Koperasi &ldquo;Mandiri&rdquo; SMPN 4 Majenang</div>
+    <h1>Rabat Buku Rangkuman Materi</h1>
+    <p>Semester 1 TP 2026/2027</p>
+  </div>
+
+  <div id="layar-masuk">
+    <label for="pilih-nama">Nama Penerima</label>
+    <select id="pilih-nama"></select>
+    <label for="sandi">Kata Sandi</label>
+    <input type="password" id="sandi" placeholder="Masukkan kata sandi Anda" autocomplete="current-password">
+    <button id="tombol-masuk">Lihat Slip Saya</button>
+    <div class="galat" id="galat">Kata sandi salah. Periksa kembali kata sandi Anda.</div>
+    <p class="catatan">Setiap penerima mempunyai kata sandi sendiri.<br>Slip hanya menampilkan data milik Anda.</p>
+  </div>
+
+  <div id="layar-slip">
+    <canvas id="kanvas" width="1000" height="640"></canvas>
+    <h3 style="margin:16px 0 8px;color:#14532d;font-size:15px">Rincian Penerimaan</h3>
+    <table id="tabel-rincian"></table>
+    <button id="tombol-unduh">Unduh Gambar Slip (PNG)</button>
+    <button class="sekunder" id="tombol-keluar">Keluar</button>
+    <p class="catatan">Simpan gambar ini sebagai bukti penerimaan rabat Anda.</p>
+  </div>
+</div>
+
+<script>
+const DATA = [{"nama": "R. Sri Pramana Budiarsa", "pemerataan": 300000, "guru": 0, "pengurus": 250000, "wali": 0.0, "insentif": 3713000, "lain": 0, "jumlah": 4263000, "jam": 0.0, "kelas": "", "jabatan": "Insentif Kepala Sekolah — Pembina", "hash": "16c99008eaebd4421f824df1e50dff32c8c6516ea98d1d65e241513a63548ff0"}, {"nama": "Abdul Muhid", "pemerataan": 250000, "guru": 295000, "pengurus": 0.0, "wali": 0, "insentif": 0.0, "lain": 0, "jumlah": 545000, "jam": 24.0, "kelas": "", "jabatan": "", "hash": "08e8c4af9b114da7cd09db93fc97deef56d12e4462340115596053817de83cf1"}, {"nama": "Wartam", "pemerataan": 250000, "guru": 307000, "pengurus": 200000, "wali": 0, "insentif": 700000.0, "lain": 0, "jumlah": 1457000, "jam": 25.0, "kelas": "", "jabatan": "Insentif kerja — Pembina", "hash": "e1ff183582ec22e05bb029fc8fa4a46e8a99183bc217483945d7fc32efd72f26"}, {"nama": "Eni Karsinah", "pemerataan": 250000, "guru": 393000, "pengurus": 0, "wali": 50000.0, "insentif": 0, "lain": 0, "jumlah": 693000, "jam": 32.0, "kelas": "8C", "jabatan": "", "hash": "1724b8557e8f644f9be36f88342011bc9e85becc1b2b53d441dffe4748baacb9"}, {"nama": "Nur Ainung", "pemerataan": 250000, "guru": 393000, "pengurus": 0, "wali": 50000.0, "insentif": 0.0, "lain": 0, "jumlah": 693000, "jam": 32.0, "kelas": "7E", "jabatan": "", "hash": "0de3634162639060269b2306358be8a400de6edcac69acffc04cdfde168eea3d"}, {"nama": "Karino", "pemerataan": 250000, "guru": 295000, "pengurus": 0, "wali": 0, "insentif": 0.0, "lain": 0, "jumlah": 545000, "jam": 24.0, "kelas": "", "jabatan": "", "hash": "77a243c9f4a2b4c806aef93a3f76ead941ecb364a6affbc2e6be4f29afe5e438"}, {"nama": "Eti Hidayati NA", "pemerataan": 250000, "guru": 393000, "pengurus": 200000, "wali": 0, "insentif": 0.0, "lain": 0, "jumlah": 843000, "jam": 32.0, "kelas": "", "jabatan": "", "hash": "4d319d891171d3b6d8665fe90d9a33c299b15fae64bb8ee358c0a08005b6beee"}, {"nama": "Arum Purwinda Putra", "pemerataan": 250000, "guru": 331000, "pengurus": 0.0, "wali": 0, "insentif": 0.0, "lain": 0, "jumlah": 581000, "jam": 27.0, "kelas": "", "jabatan": "", "hash": "6c1ccc17e24ed6f4cd3c00b31f7701ea3f0c45915ca81ea03f05ce3edc294707"}, {"nama": "Nani Rusnaeni", "pemerataan": 250000, "guru": 393000, "pengurus": 150000, "wali": 50000.0, "insentif": 0.0, "lain": 0, "jumlah": 843000, "jam": 32.0, "kelas": "7C", "jabatan": "", "hash": "c6007561efb62525e239b06d9c194bc47cc246599b019d0b885ca34579efc57a"}, {"nama": "Iin Karlina", "pemerataan": 250000, "guru": 295000, "pengurus": 0.0, "wali": 50000.0, "insentif": 0.0, "lain": 0, "jumlah": 595000, "jam": 24.0, "kelas": "8F", "jabatan": "", "hash": "b57b8b0b7b54751f1558793160593ce15419d3c2f6e894017982d9e26053fef0"}, {"nama": "Eko Trosuroso", "pemerataan": 250000, "guru": 331000, "pengurus": 0.0, "wali": 50000.0, "insentif": 0.0, "lain": 0, "jumlah": 631000, "jam": 27.0, "kelas": "8A", "jabatan": "", "hash": "96ec4067108f24b88827480c0f1ef87cecfdf8c181c4f93349a9706dec18d7fe"}, {"nama": "Gesit Jatie Hartono", "pemerataan": 250000, "guru": 295000, "pengurus": 0.0, "wali": 50000.0, "insentif": 0.0, "lain": 0, "jumlah": 595000, "jam": 24.0, "kelas": "9F", "jabatan": "", "hash": "0f699a904eaba9ccab6f9b3b395d924b943ff3d7a83a3eb44ea31ecc8a5c78c3"}, {"nama": "Lia Restiawati Hanggara", "pemerataan": 250000, "guru": 368000, "pengurus": 0.0, "wali": 50000.0, "insentif": 0, "lain": 0, "jumlah": 668000, "jam": 30.0, "kelas": "9E", "jabatan": "", "hash": "e45f6e1a1e77ef3efd27c37d51f2a8b926ddaf431a502654b96eee5f10b95a3a"}, {"nama": "Darkonah", "pemerataan": 250000, "guru": 331000, "pengurus": 0.0, "wali": 50000.0, "insentif": 0, "lain": 0, "jumlah": 631000, "jam": 27.0, "kelas": "9D", "jabatan": "", "hash": "c2eb6e654669e0fc77c65a42c2c8194537da1a86e2dcefdd77be369485728667"}, {"nama": "Desi Kholifah", "pemerataan": 250000, "guru": 368000, "pengurus": 0.0, "wali": 50000.0, "insentif": 0, "lain": 0, "jumlah": 668000, "jam": 30.0, "kelas": "8D", "jabatan": "", "hash": "d4c76437bc36c953d6853de9810572057a984e74bd7aea7013824a69150a50fd"}, {"nama": "Arga Firdaus", "pemerataan": 250000, "guru": 331000, "pengurus": 0.0, "wali": 50000.0, "insentif": 0, "lain": 0, "jumlah": 631000, "jam": 27.0, "kelas": "9C", "jabatan": "", "hash": "39e2c410f4e1d9920d64e539489a8f5e1f4c6c52df2516224ac4461d7639318a"}, {"nama": "Harry Widiantoro", "pemerataan": 250000, "guru": 442000, "pengurus": 0.0, "wali": 50000.0, "insentif": 0, "lain": 0, "jumlah": 742000, "jam": 36.0, "kelas": "8B", "jabatan": "", "hash": "f063ca10404ae28e39e0900b6d609b639126e60d727fa035c20f3dc95aac87f4"}, {"nama": "Fita Permata Sari", "pemerataan": 250000, "guru": 307000, "pengurus": 0.0, "wali": 50000.0, "insentif": 0, "lain": 0, "jumlah": 607000, "jam": 25.0, "kelas": "9B", "jabatan": "", "hash": "98d82bbe490252a62c2b805240d9d8286d28e89141e0daa193e8c5f273953f80"}, {"nama": "Galih Imam Bazhari", "pemerataan": 250000, "guru": 405000, "pengurus": 0.0, "wali": 50000.0, "insentif": 0, "lain": 0, "jumlah": 705000, "jam": 33.0, "kelas": "7F", "jabatan": "", "hash": "43ca7ae9336298566cca7d827606638239ea362facacbcf7869fd0a5fddd2bc9"}, {"nama": "Tuti Asih Kurniawati", "pemerataan": 250000, "guru": 184000, "pengurus": 0.0, "wali": 0.0, "insentif": 0, "lain": 0, "jumlah": 434000, "jam": 15.0, "kelas": "", "jabatan": "", "hash": "3c22a911eaec02270963f2e6eb39f493978f53f53434095a28dba68e1e85b9ab"}, {"nama": "Irma Indria Ratih", "pemerataan": 250000, "guru": 110000, "pengurus": 0.0, "wali": 0.0, "insentif": 0, "lain": 0, "jumlah": 360000, "jam": 9.0, "kelas": "", "jabatan": "", "hash": "53b6a710bcb318c060977ffe0446f744990ceff848ec1bdb2227857aad3e5646"}, {"nama": "Annisa Puspitarani", "pemerataan": 250000, "guru": 430000, "pengurus": 400000, "wali": 50000.0, "insentif": 0, "lain": 0, "jumlah": 1130000, "jam": 35.0, "kelas": "8E", "jabatan": "", "hash": "b7219412a8de7ad988c41ce60366bf4753516d41c9688056751819875749718c"}, {"nama": "Ratna Mayasari", "pemerataan": 250000, "guru": 368000, "pengurus": 0.0, "wali": 50000.0, "insentif": 0, "lain": 0, "jumlah": 668000, "jam": 30.0, "kelas": "9A", "jabatan": "", "hash": "3dfcaec632158bd57aedb6ea86edc0c74df4064daa957e952676d9c09b4d9af2"}, {"nama": "Arriz Fahriza", "pemerataan": 250000, "guru": 368000, "pengurus": 0.0, "wali": 50000.0, "insentif": 0.0, "lain": 0, "jumlah": 668000, "jam": 30.0, "kelas": "7B", "jabatan": "", "hash": "ed47467775670c89a4723af8a4d3024a67320d630d5d7f6d3e98c79c923a14fc"}, {"nama": "Amar Khotami", "pemerataan": 250000, "guru": 417000, "pengurus": 0.0, "wali": 0, "insentif": 0.0, "lain": 0, "jumlah": 667000, "jam": 34.0, "kelas": "", "jabatan": "", "hash": "315a3900199dd7623c5a896118443d83aaa8af0a2e76c7dacc1b67cb6733fec8"}, {"nama": "Mutiara Kusumaningrum", "pemerataan": 250000, "guru": 430000, "pengurus": 250000, "wali": 50000.0, "insentif": 0.0, "lain": 0, "jumlah": 980000, "jam": 35.0, "kelas": "7D", "jabatan": "", "hash": "b0e252ec09e1746c6c4607c07f48bf6f984b0f02c59496d522f5547d9a91efcf"}, {"nama": "Fikhri Yanuar", "pemerataan": 250000, "guru": 368000, "pengurus": 0.0, "wali": 50000.0, "insentif": 0.0, "lain": 0, "jumlah": 668000, "jam": 30.0, "kelas": "7A", "jabatan": "", "hash": "134cf1781ffb71597969f8d58ba79ff373bbe8daeb9cbcf736487c788150f1b3"}, {"nama": "Saefuloh", "pemerataan": 250000, "guru": 331000, "pengurus": 0.0, "wali": 0.0, "insentif": 0.0, "lain": 0, "jumlah": 581000, "jam": 27.0, "kelas": "", "jabatan": "", "hash": "dee457a8163b10db34e7c161c87273dcf4b2689e06498a1f091384d0aee716cd"}, {"nama": "Nanda Sylvia Maharani Nawang Wulan", "pemerataan": 250000, "guru": 0, "pengurus": 150000.0, "wali": 0.0, "insentif": 500000.0, "lain": 0, "jumlah": 900000, "jam": 0, "kelas": "", "jabatan": "Insentif kerja — Bendahara", "hash": "775fc235a4e243e427efddf7148db18b019df4f66b56bc4d9944f94552d31934"}, {"nama": "Yelis Sa'adah", "pemerataan": 250000, "guru": 0.0, "pengurus": 300000, "wali": 0.0, "insentif": 0.0, "lain": 0, "jumlah": 550000, "jam": 0, "kelas": "", "jabatan": "", "hash": "b966046e55b0f582f87973a21646296c5077392c7ba83a6622156b917af63510"}, {"nama": "Deden Meillana", "pemerataan": 250000, "guru": 0.0, "pengurus": 350000, "wali": 0.0, "insentif": 0.0, "lain": 0, "jumlah": 600000, "jam": 0, "kelas": "", "jabatan": "", "hash": "2a8ae74fd8adeebcc20987cb169bbf79ab690258a7b0f4f394f5c7a4c92a3403"}, {"nama": "Taryanto", "pemerataan": 250000, "guru": 0.0, "pengurus": 250000, "wali": 0.0, "insentif": 0.0, "lain": 0, "jumlah": 500000, "jam": 0, "kelas": "", "jabatan": "", "hash": "e4898daf8ae40f8e2ec0734e1e1b813c7f18e3457fe67db4bc6d59228ad51a77"}, {"nama": "Tursino", "pemerataan": 250000, "guru": 0.0, "pengurus": 250000, "wali": 0.0, "insentif": 0.0, "lain": 0, "jumlah": 500000, "jam": 0, "kelas": "", "jabatan": "", "hash": "a2d76173a7d8ccc03c081206e9808d9883ec808371fc1997fdb14c9de78b9d4c"}, {"nama": "Dodo", "pemerataan": 200000, "guru": 0.0, "pengurus": 0, "wali": 0, "insentif": 0, "lain": 0, "jumlah": 200000, "jam": 0, "kelas": "", "jabatan": "", "hash": "9fbeec0763c85c1ba3c534ce145a5ba0a0cfb6f52d7167c7982892beef9e50ed"}];
+const pilih = document.getElementById('pilih-nama');
+DATA.forEach((o, i) => {
+  const op = document.createElement('option');
+  op.value = i; op.textContent = o.nama;
+  pilih.appendChild(op);
+});
+
+// SHA-256 murni JavaScript (berjalan juga di penampil web WhatsApp yang tidak menyediakan crypto.subtle)
+function sha256(teks) {
+  const K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  const rr = (v, a) => (v >>> a) | (v << (32 - a));
+  const bytes = new TextEncoder().encode(teks);
+  const bitLen = bytes.length * 8;
+  const total = (((bytes.length + 9 + 63) >> 6) << 6);
+  const buf = new Uint8Array(total);
+  buf.set(bytes); buf[bytes.length] = 0x80;
+  const dv = new DataView(buf.buffer);
+  dv.setUint32(total - 4, bitLen >>> 0);
+  dv.setUint32(total - 8, Math.floor(bitLen / 4294967296));
+  let h = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const w = new Uint32Array(64);
+  for (let b = 0; b < total; b += 64) {
+    for (let i = 0; i < 16; i++) w[i] = dv.getUint32(b + i * 4);
+    for (let i = 16; i < 64; i++) {
+      const s0 = rr(w[i-15],7) ^ rr(w[i-15],18) ^ (w[i-15] >>> 3);
+      const s1 = rr(w[i-2],17) ^ rr(w[i-2],19) ^ (w[i-2] >>> 10);
+      w[i] = (w[i-16] + s0 + w[i-7] + s1) | 0;
+    }
+    let [a,bb,c,d,e,f,g,hh] = h;
+    for (let i = 0; i < 64; i++) {
+      const S1 = rr(e,6) ^ rr(e,11) ^ rr(e,25);
+      const ch = (e & f) ^ (~e & g);
+      const t1 = (hh + S1 + ch + K[i] + w[i]) | 0;
+      const S0 = rr(a,2) ^ rr(a,13) ^ rr(a,22);
+      const mj = (a & bb) ^ (a & c) ^ (bb & c);
+      const t2 = (S0 + mj) | 0;
+      hh = g; g = f; f = e; e = (d + t1) | 0; d = c; c = bb; bb = a; a = (t1 + t2) | 0;
+    }
+    h = [(h[0]+a)|0,(h[1]+bb)|0,(h[2]+c)|0,(h[3]+d)|0,(h[4]+e)|0,(h[5]+f)|0,(h[6]+g)|0,(h[7]+hh)|0];
+  }
+  return h.map(v => (v >>> 0).toString(16).padStart(8, '0')).join('');
+}
+
+function rupiah(n) {
+  return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+
+let orangAktif = null;
+
+function masuk() {
+  const o = DATA[Number(pilih.value)];
+  const sandi = document.getElementById('sandi').value.trim();
+  let h; try { h = sha256(sandi); } catch (e) { document.getElementById('galat').textContent = 'Terjadi kesalahan. Coba muat ulang halaman ini.'; document.getElementById('galat').style.display = 'block'; return; }
+  if (h !== o.hash) {
+    document.getElementById('galat').style.display = 'block';
+    return;
+  }
+  document.getElementById('galat').style.display = 'none';
+  orangAktif = o;
+  gambarSlip(o);
+  document.getElementById('layar-masuk').style.display = 'none';
+  document.getElementById('layar-slip').style.display = 'block';
+}
+
+function rincianBaris(o) {
+  const baris = [];
+  if (o.pemerataan > 0) baris.push(['Pemerataan', 'Bagian rata untuk semua penerima', o.pemerataan]);
+  if (o.guru > 0) baris.push(['Guru', o.jam + ' jam × Rp12.276,79, dibulatkan', o.guru]);
+  if (o.pengurus > 0) baris.push(['Pengurus', 'Insentif pengurus koperasi', o.pengurus]);
+  if (o.wali > 0) baris.push(['Wali Kelas', 'Wali Kelas ' + o.kelas, o.wali]);
+  if (o.insentif > 0) baris.push(['Insentif', o.jabatan || 'Insentif kerja', o.insentif]);
+  if (o.lain > 0) baris.push(['Lain-lain', '', o.lain]);
+  return baris;
+}
+
+function gambarSlip(o) {
+  const baris = rincianBaris(o);
+  const c = document.getElementById('kanvas');
+  c.height = 470 + baris.length * 78;
+  const x = c.getContext('2d');
+  const W = c.width, H = c.height;
+  x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, H);
+  x.strokeStyle = '#2e7d5b'; x.lineWidth = 6; x.strokeRect(14, 14, W - 28, H - 28);
+  x.strokeStyle = '#c9a227'; x.lineWidth = 2; x.strokeRect(26, 26, W - 52, H - 52);
+
+  x.textAlign = 'center';
+  x.fillStyle = '#2e7d5b'; x.font = '700 25px Arial';
+  x.fillText('KOPERASI "MANDIRI" SMPN 4 MAJENANG', W / 2, 84);
+  x.fillStyle = '#14532d'; x.font = '700 34px Arial';
+  x.fillText('Rabat Buku Rangkuman Materi', W / 2, 128);
+  x.fillStyle = '#5b6f66'; x.font = '22px Arial';
+  x.fillText('Semester 1 TP 2026/2027', W / 2, 162);
+
+  x.strokeStyle = '#d7e3db'; x.lineWidth = 2;
+  x.beginPath(); x.moveTo(70, 190); x.lineTo(W - 70, 190); x.stroke();
+
+  x.textAlign = 'left'; x.fillStyle = '#1c2b26'; x.font = '700 32px Arial';
+  x.fillText(o.nama, 70, 244);
+
+  let y = 300;
+  baris.forEach(([label, rinci, nilai]) => {
+    x.font = '700 25px Arial'; x.fillStyle = '#1c2b26'; x.textAlign = 'left';
+    x.fillText(label, 70, y);
+    x.font = '700 25px Arial'; x.textAlign = 'right';
+    x.fillText(rupiah(nilai), W - 70, y);
+    if (rinci) {
+      x.font = '19px Arial'; x.fillStyle = '#7a8b82'; x.textAlign = 'left';
+      x.fillText(rinci, 70, y + 28);
+    }
+    y += 78;
+  });
+
+  y -= 20;
+  x.strokeStyle = '#14532d'; x.lineWidth = 2.5;
+  x.beginPath(); x.moveTo(70, y); x.lineTo(W - 70, y); x.stroke();
+  y += 50;
+  x.font = '700 30px Arial'; x.fillStyle = '#14532d'; x.textAlign = 'left';
+  x.fillText('Jumlah', 70, y);
+  x.textAlign = 'right';
+  x.fillText('Rp ' + rupiah(o.jumlah), W - 70, y);
+
+  x.font = '20px Arial'; x.fillStyle = '#5b6f66'; x.textAlign = 'center';
+  x.fillText('Majenang, 17 Desember 2026', W / 2, H - 56);
+
+  // tabel rincian di bawah gambar
+  const t = document.getElementById('tabel-rincian');
+  let isi = '<tr><th>Komponen</th><th>Rincian</th><th style="text-align:right">Jumlah (Rp)</th></tr>';
+  baris.forEach(([label, rinci, nilai]) => {
+    isi += '<tr><td>' + label + '</td><td>' + (rinci || '-') + '</td><td style="text-align:right">' + rupiah(nilai) + '</td></tr>';
+  });
+  isi += '<tr class="total"><td colspan="2">Jumlah</td><td style="text-align:right">Rp ' + rupiah(o.jumlah) + '</td></tr>';
+  t.innerHTML = isi;
+}
+
+function unduh() {
+  if (!orangAktif) return;
+  const c = document.getElementById('kanvas');
+  const a = document.createElement('a');
+  a.download = 'Rabat-' + orangAktif.nama.replace(/\s+/g, '-') + '.png';
+  a.href = c.toDataURL('image/png');
+  a.click();
+}
+
+function keluar() {
+  orangAktif = null;
+  document.getElementById('sandi').value = '';
+  document.getElementById('layar-slip').style.display = 'none';
+  document.getElementById('layar-masuk').style.display = 'block';
+}
+
+document.getElementById('tombol-masuk').addEventListener('click', masuk);
+document.getElementById('sandi').addEventListener('keydown', e => { if (e.key === 'Enter') masuk(); });
+document.getElementById('tombol-unduh').addEventListener('click', unduh);
+document.getElementById('tombol-keluar').addEventListener('click', keluar);
+</script>
+</body>
+</html>
