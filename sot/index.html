@@ -163,13 +163,7 @@
     <button data-halaman="rekap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Rekap per Kelas<span>Total tiap kelas</span></button>
     <button data-halaman="belum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Belum Lunas<span>Daftar kekurangan murid</span></button>
   </div>
-<section class="kartu">
-    <h2>PIN Petugas</h2>
-    <label for="in-pin">PIN (diisi bila PIN diatur di sheet Pengaturan)</label>
-    <input type="password" id="in-pin" placeholder="Contoh: 246810" autocomplete="off">
-    <div style="font-size:13px;color:#5b6f66;margin-top:6px">PIN menjaga data pembayaran agar tidak bisa dibaca atau dihapus orang yang hanya memegang tautan aplikasi. PIN tersimpan hanya selama tab ini terbuka.</div>
-      <button class="kedua" id="tombol-muat-2" style="margin-top:12px">Muat Ulang Data</button>
-  </section>
+
   <section class="kartu">
     <h2>Ringkasan</h2>
     <div class="ringkas">
@@ -304,14 +298,10 @@ function dataDemo() {
   };
 }
 
-function pinPetugas() {
-  return document.getElementById('in-pin').value.trim();
-}
-
 async function muatData() {
   if (DEMO) { if (!DATA.murid.length) DATA = dataDemo(); gambar(); return; }
   try {
-    const r = await fetch(WEBAPP_URL + '?aksi=data&pin=' + encodeURIComponent(pinPetugas()));
+    const r = await fetch(WEBAPP_URL + '?aksi=data');
     const j = await r.json();
     if (!j.ok) throw new Error(j.pesan || 'Gagal memuat data');
     DATA = j; gambar();
@@ -326,7 +316,7 @@ async function kirim(isi) {
     if (isi.aksi === 'hapus') DATA.pembayaran = DATA.pembayaran.filter(p => p.id !== isi.id);
     return { ok: true };
   }
-  const r = await fetch(WEBAPP_URL, { method: 'POST', body: JSON.stringify({ ...isi, pin: pinPetugas() }) });
+  const r = await fetch(WEBAPP_URL, { method: 'POST', body: JSON.stringify(isi) });
   return r.json();
 }
 
@@ -524,7 +514,6 @@ document.getElementById('tombol-reset-filter').addEventListener('click', () => {
   gambar();
 });
 document.getElementById('tombol-muat').addEventListener('click', muatData);
-document.getElementById('tombol-muat-2').addEventListener('click', muatData);
 document.getElementById('tombol-csv').addEventListener('click', () => {
   const hasil = pembayaranTerfilter();
   const total = totalPerMurid();
@@ -547,8 +536,6 @@ function tampilHalaman(nama) {
 }
 document.querySelectorAll('[data-halaman]').forEach(b => b.addEventListener('click', () => tampilHalaman(b.dataset.halaman)));
 
-document.getElementById('in-pin').value = sessionStorage.getItem('sot-pin') || '';
-document.getElementById('in-pin').addEventListener('input', e => sessionStorage.setItem('sot-pin', e.target.value.trim()));
 const kini = new Date();
 document.getElementById('in-tanggal').value =
   kini.getFullYear() + '-' + String(kini.getMonth() + 1).padStart(2, '0') + '-' + String(kini.getDate()).padStart(2, '0');
