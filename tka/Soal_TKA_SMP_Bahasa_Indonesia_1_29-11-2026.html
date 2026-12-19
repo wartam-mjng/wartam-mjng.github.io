@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Soal TKA 2026 — Bahasa Indonesia</title>
+<style>
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", Arial, sans-serif; background: #eef2f7; color: #1f2937; }
+  header.topbar { background: #0a3d91; color: #fff; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; }
+  header.topbar .judul { font-weight: 700; font-size: 16px; }
+  header.topbar .timer { background: #fff; color: #0a3d91; font-weight: 700; padding: 6px 14px; border-radius: 20px; font-size: 15px; }
+  header.topbar .timer.danger { background: #dc2626; color: #fff; }
+  .btn { border: none; border-radius: 8px; padding: 10px 20px; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .btn-biru { background: #0a3d91; color: #fff; }
+  .btn-biru:hover { background: #0d4cb5; }
+  .btn-hijau { background: #15803d; color: #fff; }
+  .btn-hijau:hover { background: #16a34a; }
+  .btn-abu { background: #9ca3af; color: #fff; }
+  .wrap { display: flex; gap: 16px; max-width: 1200px; margin: 16px auto; padding: 0 12px; align-items: flex-start; }
+  .soal-panel { flex: 1; background: #fff; border-radius: 12px; padding: 22px; box-shadow: 0 2px 8px rgba(0,0,0,.08); min-height: 480px; }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .badge { font-size: 12px; padding: 4px 10px; border-radius: 20px; font-weight: 600; }
+  .badge-el { background: #dbeafe; color: #0a3d91; }
+  .badge-bentuk { background: #fef3c7; color: #92400e; }
+  .badge-nomor { background: #0a3d91; color: #fff; }
+  .stimulus { background: #f0f7ff; border-left: 4px solid #0a3d91; padding: 12px 14px; border-radius: 0 8px 8px 0; margin-bottom: 14px; font-size: 14.5px; line-height: 1.65; }
+  .pertanyaan { font-size: 16px; font-weight: 600; line-height: 1.7; margin-bottom: 16px; }
+  .opsi { display: flex; flex-direction: column; gap: 10px; }
+  .opsi label { display: flex; gap: 10px; align-items: flex-start; border: 1px solid #d1d5db; border-radius: 8px; padding: 10px 12px; cursor: pointer; font-size: 15px; line-height: 1.6; transition: .15s; }
+  .opsi label:hover { border-color: #0a3d91; background: #f5f9ff; }
+  .opsi label.pilih { border-color: #0a3d91; background: #e8f0fe; }
+  .opsi .huruf { font-weight: 700; color: #0a3d91; min-width: 22px; }
+  .instruksi-mcma { background: #fffbeb; border: 1px dashed #d97706; padding: 8px 12px; border-radius: 8px; font-size: 13.5px; margin-bottom: 12px; color: #92400e; }
+  table.bs { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 14.5px; }
+  table.bs th, table.bs td { border: 1px solid #d1d5db; padding: 10px; text-align: left; }
+  table.bs th { background: #0a3d91; color: #fff; text-align: center; }
+  table.bs td.pilihan { text-align: center; white-space: nowrap; }
+  table.bs td.pilihan label { margin: 0 8px; cursor: pointer; font-weight: 600; }
+  .nav-soal { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; flex-wrap: wrap; gap: 10px; }
+  .ragu label { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; color: #92400e; font-weight: 600; }
+  .sidebar { width: 270px; background: #fff; border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,.08); position: sticky; top: 70px; }
+  .sidebar h3 { font-size: 14px; margin-bottom: 10px; color: #0a3d91; }
+  .nav-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .nav-grid button { aspect-ratio: 1; border-radius: 8px; border: 1px solid #d1d5db; background: #f9fafb; font-weight: 700; cursor: pointer; font-size: 14px; }
+  .nav-grid button.aktif { background: #0a3d91; color: #fff; border-color: #0a3d91; }
+  .nav-grid button.dijawab { background: #16a34a; color: #fff; border-color: #16a34a; }
+  .nav-grid button.ragu-flag { background: #f59e0b; color: #fff; border-color: #f59e0b; }
+  .legenda { margin-top: 12px; font-size: 12.5px; line-height: 2; }
+  .legenda span.dot { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
+  /* overlay mulai */
+  .overlay { position: fixed; inset: 0; background: rgba(10,61,145,.96); color: #fff; display: flex; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
+  .kartu-mulai { background: #fff; color: #1f2937; border-radius: 16px; padding: 32px; max-width: 620px; width: 100%; max-height: 92vh; overflow-y: auto; }
+  .kartu-mulai h1 { color: #0a3d91; font-size: 22px; margin-bottom: 6px; }
+  .kartu-mulai h2 { font-size: 14px; color: #6b7280; font-weight: 500; margin-bottom: 16px; }
+  .kartu-mulai ul { margin: 12px 0 12px 20px; line-height: 1.9; font-size: 14.5px; }
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0; }
+  .info-grid div { background: #eef4ff; border-radius: 8px; padding: 10px; font-size: 13.5px; }
+  .info-grid b { display: block; color: #0a3d91; font-size: 18px; }
+  /* hasil */
+  .hasil-panel { background: #fff; border-radius: 12px; padding: 28px; max-width: 900px; margin: 20px auto; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  .skor-besar { text-align: center; margin: 10px 0 20px; }
+  .skor-besar .angka { font-size: 56px; font-weight: 800; color: #0a3d91; }
+  table.rekap { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 14.5px; }
+  table.rekap th, table.rekap td { border: 1px solid #d1d5db; padding: 10px; text-align: center; }
+  table.rekap th { background: #0a3d91; color: #fff; }
+  .review-item { border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+  .review-item.benar { border-left: 5px solid #16a34a; }
+  .review-item.salah { border-left: 5px solid #dc2626; }
+  .review-item .kunci { font-size: 13.5px; margin-top: 8px; }
+  .review-item .bahas { background: #f0fdf4; border-radius: 8px; padding: 10px 12px; margin-top: 8px; font-size: 14px; line-height: 1.65; }
+  .tag-ok { color: #15803d; font-weight: 700; } .tag-no { color: #dc2626; font-weight: 700; }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; z-index: 90; padding: 20px; }
+  .modal .box { background: #fff; border-radius: 12px; padding: 24px; max-width: 420px; width: 100%; text-align: center; }
+  .modal .box p { margin-bottom: 18px; line-height: 1.7; }
+  .hidden { display: none !important; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0 4px; }
+  .form-grid label { font-size: 13.5px; font-weight: 600; color: #374151; display: flex; flex-direction: column; gap: 5px; }
+  .form-grid input, .form-grid select { padding: 9px 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; font-family: inherit; }
+  .identitas-box { background: #eef4ff; border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; font-size: 14.5px; line-height: 1.9; }
+  footer { text-align: center; color: #6b7280; font-size: 12.5px; padding: 18px; }
+  @media (max-width: 860px) {
+    .wrap { flex-direction: column; }
+    .sidebar { width: 100%; position: static; }
+    .info-grid { grid-template-columns: 1fr; }
+  }
+
+/* ---- isi soal (dari soal-tka-2026-ringan.html, aksen disamakan biru model) ---- */
+:root{
+    --bg:#eef1f6; --card:#ffffff; --ink:#1c2733; --muted:#5b6b7c; --line:#d9e0ea;
+    --opt:#f7f9fc; --opt-line:#e2e8f1; --accent:#0a3d91; --accent-ink:#ffffff;
+    --thead:#dbeafe; --thead-ink:#0a3d91; --ok:#157347; --ok-bg:#e3f4ea; --bad:#b02a2a; --bad-bg:#fbe7e7;
+    --chip:#e8eef7; --warn:#8a5a00; --warn-bg:#fff3d6;
+  }
+@media (max-width:560px){ .ident{ grid-template-columns:1fr; } }
+.qhead{ display:flex; align-items:center; gap:10px; margin-bottom:10px; flex-wrap:wrap; }
+.qno{ background:var(--accent); color:#fff; font-weight:700; border-radius:8px; padding:2px 11px; font-size:15px; }
+.qtype{ font-size:12.5px; font-weight:700; letter-spacing:.02em; background:var(--chip); color:var(--muted); border-radius:999px; padding:3px 10px; }
+.qstatus{ margin-left:auto; font-size:13px; font-weight:700; display:none; }
+.q h3.stim{ margin:2px 0 8px; font-size:16.5px; text-align:center; }
+.q p{ margin:7px 0; }
+.math{ font-family:Georgia, "Times New Roman", serif; font-style:italic; }
+.instr{ color:var(--accent); font-weight:700; margin:10px 0 6px; }
+.fig{ margin:12px 0; text-align:center; }
+.fig img{ max-width:100%; height:auto; border:1px solid var(--opt-line); border-radius:10px; background:#fff; }
+.note{ font-size:14.5px; }
+.opt{ display:flex; align-items:center; gap:11px; background:var(--opt); border:1.5px solid var(--opt-line);
+    border-radius:9px; padding:10px 14px; cursor:pointer; min-height:48px; }
+.opt:hover{ border-color:var(--accent); }
+.opt input{ width:20px; height:20px; flex:none; accent-color:var(--accent); cursor:pointer; }
+.opt .gimg{ max-width:100%; }
+.opt .gimg img{ max-width:460px; width:100%; height:auto; border-radius:6px; background:#fff; }
+table.mt{ border-collapse:collapse; width:100%; font-size:15px; }
+@media (max-width:560px){
+    table.mt{ font-size:14px; }
+    table.mt th, table.mt td{ padding:8px 7px; }
+    table.mt td.c, table.mt th.c{ width:56px; }
+    table.mt td input{ width:22px; height:22px; }
+    .q{ padding:15px 13px 13px; }
+  }
+table.mt th{ background:var(--thead); color:var(--thead-ink); text-align:left; padding:10px 12px; border:1px solid #a9c2e8; }
+table.mt td{ padding:10px 12px; border:1px solid var(--line); vertical-align:middle; }
+table.mt td.c, table.mt th.c{ text-align:center; width:92px; }
+table.mt td input{ width:21px; height:21px; accent-color:var(--accent); cursor:pointer; }
+td.cell-ok{ background:var(--ok-bg) !important; }
+td.cell-bad{ background:var(--bad-bg) !important; }
+table.data{ border-collapse:collapse; margin:10px auto; font-size:15px; min-width:min(480px,100%); }
+table.data th{ background:#ffe066; color:#333; padding:8px 14px; border:1px solid #d9c25a; text-align:center; }
+table.data td{ padding:7px 14px; border:1px solid var(--line); text-align:center; background:#fffaf0; color:#222; }
+.frac .num{ display:block; padding:0 7px; border-bottom:1.6px solid currentColor; line-height:1.25; }
+.frac .den{ display:block; padding:0 7px; line-height:1.25; }
+.notebook .rings{ display:flex; justify-content:space-around; margin:-26px 8px 4px; }
+.notebook .rings span{ width:26px; height:34px; border:5px solid #f5a623; border-bottom:none; border-radius:20px 20px 0 0; display:block; }
+.notebook .paper{ background:#fff; border-radius:8px; padding:16px 14px; text-align:center; color:#222; }
+.notebook .paper .ttl{ color:#e8762d; font-weight:700; margin-bottom:8px; }
+.notebook .paper .set{ font-weight:700; font-size:17px; }
+/* soal tampil satu per satu di dalam panel model */
+#panel-soal .q{ background:none; border:none; padding:0; margin:0; }
+#panel-soal .qhead{ margin-top:0; }
+#panel-soal .fig img{ background:#fff; }
+/* gambar diperkecil (permintaan 26 Nov 21:26): gambar soal maks 560px, gambar opsi maks 400px */
+.fig img{ max-width:560px; }
+.fig.md img{ max-width:560px; }
+.opt .gimg img{ max-width:400px; }
+
+</style>
+</head>
+<body>
+
+<div id="layar-mulai" class="overlay">
+  <div class="kartu-mulai">
+    <h1>📝 Soal TKA 2026 — Bahasa Indonesia</h1>
+    <div><span class="badge badge-bentuk" style="font-size:14px">TKA 2026</span></div>
+    <h2>Tes Kemampuan Akademik (TKA) Bahasa Indonesia — 2026</h2>
+    <div class="info-grid">
+      <div><b>30</b>Jumlah soal</div>
+      <div><b>75</b>Menit waktu pengerjaan</div>
+      <div><b>3</b>Elemen materi</div>
+    </div>
+    <ul>
+      <li><b>Elemen materi:</b> Pemahaman Tekstual, Pemahaman Inferensial, Evaluasi dan Apresiasi.</li>
+      <li><b>Bentuk soal:</b> Pilihan Ganda, Pilihan Ganda Kompleks, Kategori.</li>
+      <li>Gunakan tombol <b>nomor soal</b> di panel kanan untuk berpindah. Centang <b>Ragu-ragu</b> untuk menandai soal yang ingin ditinjau ulang.</li>
+      <li>Waktu habis → jawaban otomatis dikumpulkan. Klik <b>Selesai</b> bila sudah yakin.</li>
+      <li>Urutan soal <b>diacak</b> berbeda untuk setiap peserta.</li>
+      <li>Setiap peserta hanya dapat mengerjakan <b>satu kali</b> per perangkat.</li>
+      <li>Setelah selesai tersedia <b>skor per elemen</b>.</li>
+      <li>Jawaban tersimpan otomatis; bila WiFi putus atau tab tertutup, isi nama + kelas yang sama untuk melanjutkan.</li>
+    </ul>
+    <h3 style="color:#0a3d91;font-size:15px;margin:14px 0 4px">👤 Identitas Peserta</h3>
+    <div class="form-grid">
+      <label>Nama Lengkap<input id="in-nama" type="text" placeholder="Contoh: Budi Santoso" autocomplete="off"></label>
+      <label>Kelas<select id="in-kelas"><option>9A</option><option>9B</option><option>9C</option><option>9D</option><option>9E</option><option>9F</option></select></label>
+      <label>Tanggal Lahir<input id="in-tgl" type="date"></label>
+      <label>Jenis Kelamin<select id="in-jk"><option>Laki-laki</option><option>Perempuan</option></select></label>
+    </div>
+    <div id="pesan-blokir" class="hidden" style="margin-top:12px;padding:12px 14px;border-radius:10px;background:#fef3c7;border:1px solid #f59e0b;font-size:14px;line-height:1.7;color:#92400e"></div>
+    <button id="btn-mulai" class="btn btn-biru" style="width:100%;font-size:16px;padding:13px;margin-top:14px" onclick="mulaiTes()">Mulai Mengerjakan</button>
+  </div>
+</div>
+
+<header class="topbar hidden" id="topbar">
+  <div class="judul">📝 Soal TKA 2026 — Bahasa Indonesia</div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
+    <div class="timer" id="timer">75:00</div>
+    <button class="btn btn-hijau" onclick="konfirmasiSelesai()">Selesai</button>
+  </div>
+</header>
+
+<div class="wrap hidden" id="area-tes">
+  <div class="soal-panel" id="panel-soal">
+    <main id="quiz">
+  <!-- ================= SOAL 1 ================= -->
+  <section class="q" id="q1" data-q="1">
+  <div class="qhead"><span class="qno">Soal 1</span><span class="qtype">Pilihan Ganda</span><span class="qstatus"></span></div>
+  <h3 class="stim">Teks Deskripsi — Budaya dan Kesehatan</h3>
+  <p>Kampung Naga dikenal sebagai salah satu masyarakat adat yang masih menjaga tradisi leluhur. Warga memiliki kebiasaan berjalan kaki ketika menuju sawah, kebun, atau tempat berkumpul. Kebiasaan tersebut bukan sekadar bagian dari pola hidup sederhana, melainkan juga mendukung kebugaran tubuh. Selain itu, warga memanfaatkan tanaman tertentu sebagai bahan ramuan tradisional. Pengetahuan tentang tanaman diwariskan dari orang tua kepada anak-anak, tetapi penggunaannya tetap mempertimbangkan jenis tanaman dan kebutuhan. Tradisi menjaga lingkungan, bergerak aktif, dan mengenal tanaman lokal memperlihatkan hubungan erat antara budaya dan kesehatan masyarakat.</p>
+  <p>Makna kata kebugaran dalam teks tersebut adalah ....</p>
+  <div class="opts">
+    <label class="opt"><input type="radio" name="q1" value="a"><span>keadaan tubuh yang sehat dan mampu melakukan kegiatan</span></label>
+    <label class="opt"><input type="radio" name="q1" value="b"><span>kebiasaan menghindari seluruh aktivitas fisik</span></label>
+    <label class="opt"><input type="radio" name="q1" value="c"><span>kemampuan menghafal tradisi leluhur</span></label>
+    <label class="opt"><input type="radio" name="q1" value="d"><span>keadaan lingkungan yang selalu berubah</span></label>
+  </div>
+</section>
+  <!-- ================= SOAL 2 ================= -->
+  <section class="q" id="q2" data-q="2">
+  <div class="qhead"><span class="qno">Soal 2</span><span class="qtype">Sesuai / Tidak Sesuai</span><span class="qstatus"></span></div>
+  <h3 class="stim">Teks Deskripsi — Budaya dan Kesehatan</h3>
+  <p>Kampung Naga dikenal sebagai salah satu masyarakat adat yang masih menjaga tradisi leluhur. Warga memiliki kebiasaan berjalan kaki ketika menuju sawah, kebun, atau tempat berkumpul. Kebiasaan tersebut bukan sekadar bagian dari pola hidup sederhana, melainkan juga mendukung kebugaran tubuh. Selain itu, warga memanfaatkan tanaman tertentu sebagai bahan ramuan tradisional. Pengetahuan tentang tanaman diwariskan dari orang tua kepada anak-anak, tetapi penggunaannya tetap mempertimbangkan jenis tanaman dan kebutuhan. Tradisi menjaga lingkungan, bergerak aktif, dan mengenal tanaman lokal memperlihatkan hubungan erat antara budaya dan kesehatan masyarakat.</p>
+  <p>Beri kategori Sesuai atau Tidak Sesuai untuk setiap pernyataan berdasarkan teks.</p>
+  <div class="tscroll"><table class="mt">
+    <tr><th>Pernyataan</th><th class="c">Sesuai</th><th class="c">Tidak Sesuai</th></tr>
+    <tr><td>Berjalan kaki menjadi salah satu kebiasaan warga Kampung Naga.</td>
+      <td class="c"><input type="radio" name="q2_1" value="s" aria-label="Sesuai"></td>
+      <td class="c"><input type="radio" name="q2_1" value="ts" aria-label="Tidak Sesuai"></td></tr>
+    <tr><td>Pengetahuan tanaman lokal hanya diperoleh dari buku modern.</td>
+      <td class="c"><input type="radio" name="q2_2" value="s" aria-label="Sesuai"></td>
+      <td class="c"><input type="radio" name="q2_2" value="ts" aria-label="Tidak Sesuai"></td></tr>
+    <tr><td>Tradisi dan kesehatan masyarakat memiliki hubungan.</td>
+      <td class="c"><input type="radio" name="q2_3" value="s" aria-label="Sesuai"></td>
+      <td class="c"><input type="radio" name="q2_3" value="ts" aria-label="Tidak Sesuai"></td></tr>
+  </table></div>
+</section>
+  <!-- ================= SOAL 3 ================= -->
+  <section class="q" id="q3" data-q="3">
+  <div class="qhead"><span class="qno">Soal 3</span><span class="qtype">Pilihan Ganda Kompleks</span><span class="qstatus"></span></div>
+  <h3 class="stim">Teks Deskripsi — Budaya dan Kesehatan</h3>
+  <p>Kampung Naga dikenal sebagai salah satu masyarakat adat yang masih menjaga tradisi leluhur. Warga memiliki kebiasaan berjalan kaki ketika menuju sawah, kebun, atau tempat berkumpul. Kebiasaan tersebut bukan sekadar bagian dari pola hidup sederhana, melainkan juga mendukung kebugaran tubuh. Selain itu, warga memanfaatkan tanaman tertentu sebagai bahan ramuan tradisional. Pengetahuan tentang tanaman diwariskan dari orang tua kepada anak-anak, tetapi penggunaannya tetap mempertimbangkan jenis tanaman dan kebutuhan. Tradisi menjaga lingkungan, bergerak aktif, dan mengenal tanaman lokal memperlihatkan hubungan erat antara budaya dan kesehatan masyarakat.</p>
+  <p>Tindakan yang menunjukkan hubungan positif antara budaya dan kesehatan berdasarkan teks adalah ....</p>
+  <p class="instr">Klik pada setiap pilihan jawaban benar! Jawaban benar lebih dari satu.</p>
+  <div class="opts">
+    <label class="opt"><input type="checkbox" name="q3" value="a"><span>membiasakan berjalan kaki untuk kegiatan sehari-hari</span></label>
+    <label class="opt"><input type="checkbox" name="q3" value="b"><span>mewariskan pengetahuan tanaman lokal secara bertanggung jawab</span></label>
+    <label class="opt"><input type="checkbox" name="q3" value="c"><span>menggunakan semua tanaman tanpa mempertimbangkan kebutuhan</span></label>
+    <label class="opt"><input type="checkbox" name="q3" value="d"><span>menjaga tradisi yang mendukung aktivitas fisik</span></label>
+  </div>
+</section>
+  <!-- ================= SOAL 4 ================= -->
+  <section class="q" id="q4" data-q="4">
+  <div class="qhead"><span class="qno">Soal 4</span><span class="qtype">Pilihan Ganda</span><span class="qstatus"></span></div>
+  <h3 class="stim">Teks Eksposisi — Lingkungan dan Teknologi</h3>
+  <p>Bank sampah digital mulai diterapkan di beberapa lingkungan perkotaan. Melalui aplikasi, warga dapat mencatat jumlah sampah terpilah yang disetorkan dan melihat nilai tabungannya. Petugas kemudian mengumpulkan sampah sesuai jadwal untuk dibawa ke tempat pengolahan. Sistem digital membantu pencatatan menjadi lebih tertib, sedangkan pemilahan dari rumah mengurangi sampah tercampur. Namun, teknologi tidak akan berjalan efektif jika warga tidak disiplin memilah sampah atau akses internet di wilayah tersebut terbatas. Karena itu, pengelola tetap perlu menyediakan pendampingan dan pilihan pencatatan manual.</p>
+  <p>Kosakata yang paling tepat menggambarkan kegiatan memisahkan sampah menurut jenisnya adalah ....</p>
+  <div class="opts">
+    <label class="opt"><input type="radio" name="q4" value="a"><span>mengolah</span></label>
+    <label class="opt"><input type="radio" name="q4" value="b"><span>memilah</span></label>
+    <label class="opt"><input type="radio" name="q4" value="c"><span>menyetorkan</span></label>
+    <label class="opt"><input type="radio" name="q4" value="d"><span>mencatat</span></label>
+  </div>
+</section>
+  <!-- ================= SOAL 5 ================= -->
+  <section class="q" id="q5" data-q="5">
+  <div class="qhead"><span class="qno">Soal 5</span><span class="qtype">Hubungan Logis / Tidak Logis</span><span class="qstatus"></span></div>
+  <h3 class="stim">Teks Eksposisi — Lingkungan dan Teknologi</h3>
+  <p>Bank sampah digital mulai diterapkan di beberapa lingkungan perkotaan. Melalui aplikasi, warga dapat mencatat jumlah sampah terpilah yang disetorkan dan melihat nilai tabungannya. Petugas kemudian mengumpulkan sampah sesuai jadwal untuk dibawa ke tempat pengolahan. Sistem digital membantu pencatatan menjadi lebih tertib, sedangkan pemilahan dari rumah mengurangi sampah tercampur. Namun, teknologi tidak akan berjalan efektif jika warga tidak disiplin memilah sampah atau akses internet di wilayah tersebut terbatas. Karena itu, pengelola tetap perlu menyediakan pendampingan dan pilihan pencatatan manual.</p>
+  <p>Beri kategori Hubungan Logis atau Tidak Logis untuk setiap pernyataan.</p>
+  <div class="tscroll"><table class="mt">
+    <tr><th>Pernyataan</th><th class="c">Hubungan Logis</th><th class="c">Tidak Logis</th></tr>
+    <tr><td>Pemilahan dari rumah dapat mengurangi sampah yang tercampur.</td>
+      <td class="c"><input type="radio" name="q5_1" value="hl" aria-label="Hubungan Logis"></td>
+      <td class="c"><input type="radio" name="q5_1" value="tl" aria-label="Tidak Logis"></td></tr>
+    <tr><td>Aplikasi digital otomatis membuat semua warga disiplin.</td>
+      <td class="c"><input type="radio" name="q5_2" value="hl" aria-label="Hubungan Logis"></td>
+      <td class="c"><input type="radio" name="q5_2" value="tl" aria-label="Tidak Logis"></td></tr>
+    <tr><td>Pendampingan dan pencatatan manual dapat membantu wilayah dengan akses internet terbatas.</td>
+      <td class="c"><input type="radio" name="q5_3" value="hl" aria-label="Hubungan Logis"></td>
+      <td class="c"><input type="radio" name="q5_3" value="tl" aria-label="Tidak Logis"></td></tr>
+  </table></div>
+</section>
+  <!-- ================= SOAL 6 ================= -->
+  <section class="q" id="q6" data-q="6">
+  <div class="qhead"><span class="qno">Soal 6</span><span class="qtype">Pilihan Ganda Kompleks</span><span class="qstatus"></span></div>
+  <h3 class="stim">Teks Eksposisi — Lingkungan dan Teknologi</h3>
+  <p>Bank sampah digital mulai diterapkan di beberapa lingkungan perkotaan. Melalui aplikasi, warga dapat mencatat jumlah sampah terpilah yang disetorkan dan melihat nilai tabungannya. Petugas kemudian mengumpulkan sampah sesuai jadwal untuk dibawa ke tempat pengolahan. Sistem digital membantu pencatatan menjadi lebih tertib, sedangkan pemilahan dari rumah mengurangi sampah tercampur. Namun, teknologi tidak akan berjalan efektif jika warga tidak disiplin memilah sampah atau akses internet di wilayah tersebut terbatas. Karena itu, pengelola tetap perlu menyediakan pendampingan dan pilihan pencatatan manual.</p>
+  <p>Pernyataan yang menunjukkan informasi akurat sesuai isi teks adalah ....</p>
+  <p class="instr">Klik pada setiap pilihan jawaban benar! Jawaban benar lebih dari satu.</p>
+  <div class="opts">
+    <label class="opt"><input type="checkbox" name="q6" value="a"><span>Aplikasi digunakan untuk mencatat jumlah sampah terpilah dan nilai tabungan.</span></label>
+    <label class="opt"><input type="checkbox" name="q6" value="b"><span>Petugas mengumpulkan sampah sesuai jadwal.</span></label>
+    <label class="opt"><input type="checkbox" name="q6" value="c"><span>Bank sampah digital tidak membutuhkan peran warga.</span></label>
+    <label class="opt"><input type="checkbox" name="q6" value="d"><span>Pencatatan manual dapat menjadi pilihan ketika internet terbatas.</span></label>
+  </div>
+</section>
+  <!-- ================= SOAL 7 ================= -->
+  <section class="q" id="q7" data-q="7">
+  <div class="qhead"><span class="qno">Soal 7</span><span class="qtype">Pilihan Ganda</span><span class="qstatus"></span></div>
+  <h3 class="stim">Teks Argumentasi — Pendidikan dan Sains</h3>
+  <p>Pembelajaran sains sebaiknya tidak hanya berisi hafalan konsep. Siswa perlu memperoleh kesempatan melakukan pengamatan dan percobaan sederhana agar memahami hubungan sebab-akibat. Misalnya, ketika mempelajari pertumbuhan tanaman, siswa dapat membandingkan tanaman yang mendapat cahaya cukup dengan tanaman yang kekurangan cahaya. Hasil pengamatan dicatat, lalu dibahas bersama. Kegiatan tersebut melatih rasa ingin tahu sekaligus kemampuan menyampaikan alasan berdasarkan bukti. Sekolah memang perlu menyediakan alat dan waktu, tetapi percobaan sederhana dapat dilakukan dengan bahan yang mudah ditemukan. Oleh sebab itu, praktik langsung perlu menjadi bagian dari pembelajaran sains.</p>
+  <p>Gagasan utama yang dinyatakan penulis adalah ....</p>
+  <div class="opts">
+    <label class="opt"><input type="radio" name="q7" value="a"><span>pembelajaran sains cukup dilakukan dengan menghafal konsep</span></label>
+    <label class="opt"><input type="radio" name="q7" value="b"><span>praktik langsung perlu menjadi bagian dari pembelajaran sains</span></label>
+    <label class="opt"><input type="radio" name="q7" value="c"><span>semua percobaan sains harus menggunakan alat mahal</span></label>
+    <label class="opt"><input type="radio" name="q7" value="d"><span>siswa tidak perlu mencatat hasil pengamatan</span></label>
+  </div>
+</section>
+  <!-- ================= SOAL 8 ================= -->
+  <section class="q" id="q8" data-q="8">
+  <div class="qhead"><span class="qno">Soal 8</span><span class="qtype">Mungkin Terjadi / Tidak Didukung Teks</span><span class="qstatus"></span></div>
+  <h3 class="stim">Teks Argumentasi — Pendidikan dan Sains</h3>
+  <p>Pembelajaran sains sebaiknya tidak hanya berisi hafalan konsep. Siswa perlu memperoleh kesempatan melakukan pengamatan dan percobaan sederhana agar memahami hubungan sebab-akibat. Misalnya, ketika mempelajari pertumbuhan tanaman, siswa dapat membandingkan tanaman yang mendapat cahaya cukup dengan tanaman yang kekurangan cahaya. Hasil pengamatan dicatat, lalu dibahas bersama. Kegiatan tersebut melatih rasa ingin tahu sekaligus kemampuan menyampaikan alasan berdasarkan bukti. Sekolah memang perlu menyediakan alat dan waktu, tetapi percobaan sederhana dapat dilakukan dengan bahan yang mudah ditemukan. Oleh sebab itu, praktik langsung perlu menjadi bagian dari pembelajaran sains.</p>
+  <p>Beri kategori Mungkin Terjadi atau Tidak Didukung Teks untuk setiap prediksi.</p>
+  <div class="tscroll"><table class="mt">
+    <tr><th>Pernyataan</th><th class="c">Mungkin Terjadi</th><th class="c">Tidak Didukung Teks</th></tr>
+    <tr><td>Siswa lebih terlatih menyampaikan alasan berdasarkan bukti setelah melakukan pengamatan.</td>
+      <td class="c"><input type="radio" name="q8_1" value="mt" aria-label="Mungkin Terjadi"></td>
+      <td class="c"><input type="radio" name="q8_1" value="tdt" aria-label="Tidak Didukung Teks"></td></tr>
+    <tr><td>Sekolah dapat melakukan percobaan sederhana tanpa alat laboratorium yang mahal.</td>
+      <td class="c"><input type="radio" name="q8_2" value="mt" aria-label="Mungkin Terjadi"></td>
+      <td class="c"><input type="radio" name="q8_2" value="tdt" aria-label="Tidak Didukung Teks"></td></tr>
+    <tr><td>Pembelajaran sains akan lebih baik jika seluruh kegiatan praktik dihapus.</td>
+      <td class="c"><input type="radio" name="q8_3" value="mt" aria-label="Mungkin Terjadi"></td>
+      <td class="c"><input type="radio" name="q8_3" value="tdt" aria-label="Tidak Didukung Teks"></td></tr>
+  </table></div>
+</section>
+  <!-- ================= SOAL 9 ================= -->
+  <section class="q" id="q9" data-q="9">
+  <div class="qhead"><span class="qno">Soal 9</span><span class="qtype">Pilihan Ganda Kompleks</span><span class="qstatus"></span></div>
+  <h3 class="stim">Teks Argumentasi — Pendidikan dan Sains</h3>
+  <p>Pembelajaran sains sebaiknya tidak hanya berisi hafalan konsep. Siswa perlu memperoleh kesempatan melakukan pengamatan dan percobaan sederhana agar memahami hubungan sebab-akibat. Misalnya, ketika mempelajari pertumbuhan tanaman, siswa dapat membandingkan tanaman yang mendapat cahaya cukup dengan tanaman yang kekurangan cahaya. Hasil pengamatan dicatat, lalu dibahas bersama. Kegiatan tersebut melatih rasa ingin tahu sekaligus kemampuan menyampaikan alasan berdasarkan bukti. Sekolah memang perlu menyediakan alat dan waktu, tetapi percobaan sederhana dapat dilakukan dengan bahan yang mudah ditemukan. Oleh sebab itu, praktik langsung perlu menjadi bagian dari pembelajaran sains.</p>
+  <p>Penilaian yang tepat terhadap pendapat penulis adalah ....</p>
+  <p class="instr">Klik pada setiap pilihan jawaban benar! Jawaban benar lebih dari satu.</p>
+  <div class="opts">
+    <label class="opt"><input type="checkbox" name="q9" value="a"><span>Pendapat didukung contoh pengamatan pertumbuhan tanaman.</span></label>
+    <label class="opt"><input type="checkbox" name="q9" value="b"><span>Alasan penulis masuk akal karena praktik membantu memahami sebab-akibat.</span></label>
+    <label class="opt"><input type="checkbox" name="q9" value="c"><span>Pendapat penulis membuktikan bahwa teori tidak diperlukan dalam sains.</span></label>
+    <label class="opt"><input type="checkbox" name="q9" value="d"><span>Gagasan dapat diterapkan melalui percobaan sederhana dengan bahan sekitar.</span></label>
+  </div>
+</section>
+  <!-- ================= SOAL 10 ================= -->
+  <section class="q" id="q10" data-q="10">
+  <div class="qhead"><span class="qno">Soal 10</span><span class="qtype">Pilihan Ganda</span><span class="qstatus"></span></div>
+  <h3 class="stim">Teks Laporan Hasil Observasi — Pariwisata dan Tradisi</h3>
+  <p>Upacara Seren Taun merupakan tradisi masyarakat Sunda yang berkaitan dengan rasa syukur atas hasil panen. Dalam kegiatan ini, warga membawa hasil bumi ke tempat yang telah ditentukan. Rangkaian acara dapat meliputi doa bersama, pertunjukan seni, dan kegiatan adat lainnya. Selain menjadi ruang untuk menjaga warisan budaya, kegiatan tersebut juga menarik perhatian pengunjung. Kehadiran wisatawan dapat membantu pelaku usaha lokal, misalnya perajin dan pedagang makanan. Agar tradisi tetap terjaga, pengunjung perlu menghormati aturan adat dan tidak mengganggu jalannya upacara.</p>
+  <p>Informasi yang sesuai dengan teks tentang tujuan tradisi Seren Taun adalah ....</p>
+  <div class="opts">
+    <label class="opt"><input type="radio" name="q10" value="a"><span>merayakan keberhasilan perdagangan modern</span></label>
+    <label class="opt"><input type="radio" name="q10" value="b"><span>mengungkapkan rasa syukur atas hasil panen</span></label>
+    <label class="opt"><input type="radio" name="q10" value="c"><span>menggantikan seluruh kegiatan pertanian</span></label>
+    <label class="opt"><input type="radio" name="q10" value="d"><span>mengadakan perlombaan olahraga antardesa</span></label>
+  </div>
+</section>
+  <!-- ================= SOAL 11 ================= -->
+  <section class="q" id="q11" data-q="11">
+  <div class="qhead"><span class="qno">Soal 11</span><span class="qtype">Dapat Disimpulkan / Tidak Dapat Disimpulkan</span><span class="qstatus"></span></div>
+  <h3 class="stim">Teks Laporan Hasil Observasi — Pariwisata dan Tradisi</h3>
+  <p>Upacara Seren Taun merupakan tradisi masyarakat Sunda yang berkaitan dengan rasa syukur atas hasil panen. Dalam kegiatan ini, warga membawa hasil bumi ke tempat yang telah ditentukan. Rangkaian acara dapat meliputi doa bersama, pertunjukan seni, dan kegiatan adat lainnya. Selain menjadi ruang untuk menjaga warisan budaya, kegiatan tersebut juga menarik perhatian pengunjung. Kehadiran wisatawan dapat membantu pelaku usaha lokal, misalnya perajin dan pedagang makanan. Agar tradisi tetap terjaga, pengunjung perlu menghormati aturan adat dan tidak mengganggu jalannya upacara.</p>
+  <p>Beri kategori Dapat Disimpulkan atau Tidak Dapat Disimpulkan.</p>
+  <div class="tscroll"><table class="mt">
+    <tr><th>Pernyataan</th><th class="c">Dapat Disimpulkan</th><th class="c">Tidak Dapat Disimpulkan</th></tr>
+    <tr><td>Seren Taun memiliki nilai budaya bagi masyarakat pendukungnya.</td>
+      <td class="c"><input type="radio" name="q11_1" value="dd" aria-label="Dapat Disimpulkan"></td>
+      <td class="c"><input type="radio" name="q11_1" value="tdd" aria-label="Tidak Dapat Disimpulkan"></td></tr>
+    <tr><td>Kegiatan wisata dapat memberi manfaat ekonomi bagi pelaku usaha lokal.</td>
+      <td class="c"><input type="radio" name="q11_2" value="dd" aria-label="Dapat Disimpulkan"></td>
+      <td class="c"><input type="radio" name="q11_2" value="tdd" aria-label="Tidak Dapat Disimpulkan"></td></tr>
+    <tr><td>Semua wisatawan selalu memahami aturan adat setempat.</td>
+      <td class="c"><input type="radio" name="q11_3" value="dd" aria-label="Dapat Disimpulkan"></td>
+      <td class="c"><input type="radio" name="q11_3" value="tdd" aria-label="Tidak Dapat Disimpulkan"></td></tr>
+  </table></div>
+</section>
+  <!-- ================= SOAL 12 ================= -->
+  <section class="q" id="q12" data-q="12">
+  <div class="qhead"><span class="qno">Soal 12</span><span class="qtype">Pilihan Ganda Kompleks</span><span class="qstatus"></span></div>
+  <h3 class="stim">Teks Laporan Hasil Observasi — Pariwisata dan Tradisi</h3>
+  <p>Upacara Seren Taun merupakan tradisi masyarakat Sunda yang berkaitan dengan rasa syukur atas hasil panen. Dalam kegiatan ini, warga membawa hasil bumi ke tempat yang telah ditentukan. Rangkaian acara dapat meliputi doa bersama, pertunjukan seni, dan kegiatan adat lainnya. Selain menjadi ruang untuk menjaga warisan budaya, kegiatan tersebut juga menarik perhatian pengunjung. Kehadiran wisatawan dapat membantu pelaku usaha lokal, misalnya perajin dan pedagang makanan. Agar tradisi tetap terjaga, pengunjung perlu menghormati aturan adat dan tidak mengganggu jalannya upacara.</p>
+  <p>Sikap pengunjung yang paling tepat untuk menjaga keberlangsungan tradisi adalah ....</p>
+  <p class="instr">Klik pada setiap pilihan jawaban benar! Jawaban benar lebih dari satu.</p>
+  <div class="opts">
+    <label class="opt"><input type="checkbox" name="q12" value="a"><span>mengikuti aturan adat yang berlaku</span></label>
+    <label class="opt"><input type="checkbox" name="q12" value="b"><span>mengambil bagian dalam upacara tanpa izin</span></label>
+    <label class="opt"><input type="checkbox" name="q12" value="c"><span>menyaksikan pertunjukan tanpa mengganggu prosesi</span></label>
+    <label class="opt"><input type="checkbox" name="q12" value="d"><span>menghargai tradisi sebagai warisan budaya masyarakat</span></label>
+  </div>
+</section>
+  <!-- ================= SOAL 13 ================= -->
+  <section class="q" id="q13" data-q="13">
+  <div class="qhead"><span class="qno">Soal 13</span><span class="qtype">Pilihan Ganda</span><span class="qstatus"></span></div>
+  <h3 class="stim">Teks Prosedur — Olahraga dan Ekonomi</h3>
+  <p>Untuk mengadakan kegiatan jalan sehat di sekolah, panitia perlu melakukan beberapa langkah. Pertama, tentukan tujuan, rute, dan waktu kegiatan. Kedua, hitung kebutuhan biaya, seperti air minum, nomor peserta, dan perlengkapan keselamatan. Ketiga, ajukan anggaran kepada pihak sekolah atau calon sponsor. Setelah memperoleh persetujuan, panitia mengumumkan kegiatan dan membuka pendaftaran. Pada hari pelaksanaan, petugas ditempatkan di titik-titik rute untuk membantu peserta. Setelah kegiatan selesai, panitia membuat laporan pemasukan dan pengeluaran sebagai bahan evaluasi.</p>
+  <p>Langkah yang dilakukan setelah menghitung kebutuhan biaya adalah ....</p>
+  <div class="opts">
+    <label class="opt"><input type="radio" name="q13" value="a"><span>membuat laporan akhir</span></label>
+    <label class="opt"><input type="radio" name="q13" value="b"><span>mengajukan anggaran</span></label>
+    <label class="opt"><input type="radio" name="q13" value="c"><span>menempatkan petugas di rute</span></label>
+    <label class="opt"><input type="radio" name="q13" value="d"><span>membuka pendaftaran sebelum persetujuan</span></label>
+  </div>
+</section>
+  <!-- ================= SOAL 14 ================= -->
+  <section class="q" id="q14" data-q="14">
+  <div class="qhead"><span class="qno">Soal 14</span><span class="qtype">Sesuai Urutan dan Tujuan / Tidak Sesuai Urutan dan Tujuan</span><span class="qstatus"></span></div>
+  <h3 class="stim">Teks Prosedur — Olahraga dan Ekonomi</h3>
+  <p>Untuk mengadakan kegiatan jalan sehat di sekolah, panitia perlu melakukan beberapa langkah. Pertama, tentukan tujuan, rute, dan waktu kegiatan. Kedua, hitung kebutuhan biaya, seperti air minum, nomor peserta, dan perlengkapan keselamatan. Ketiga, ajukan anggaran kepada pihak sekolah atau calon sponsor. Setelah memperoleh persetujuan, panitia mengumumkan kegiatan dan membuka pendaftaran. Pada hari pelaksanaan, petugas ditempatkan di titik-titik rute untuk membantu peserta. Setelah kegiatan selesai, panitia membuat laporan pemasukan dan pengeluaran sebagai bahan evaluasi.</p>
+  <p>Beri kategori Sesuai Urutan dan Tujuan atau Tidak Sesuai Urutan dan Tujuan.</p>
+  <div class="tscroll"><table class="mt">
+    <tr><th>Pernyataan</th><th class="c">Sesuai Urutan dan Tujuan</th><th class="c">Tidak Sesuai Urutan dan Tujuan</th></tr>
+    <tr><td>Panitia menentukan rute dan waktu sebelum mengajukan anggaran.</td>
+      <td class="c"><input type="radio" name="q14_1" value="sut" aria-label="Sesuai Urutan dan Tujuan"></td>
+      <td class="c"><input type="radio" name="q14_1" value="tsut" aria-label="Tidak Sesuai Urutan dan Tujuan"></td></tr>
+    <tr><td>Pendaftaran diumumkan setelah anggaran disetujui.</td>
+      <td class="c"><input type="radio" name="q14_2" value="sut" aria-label="Sesuai Urutan dan Tujuan"></td>
+      <td class="c"><input type="radio" name="q14_2" value="tsut" aria-label="Tidak Sesuai Urutan dan Tujuan"></td></tr>
+    <tr><td>Laporan pemasukan dan pengeluaran dibuat sebelum kegiatan direncanakan.</td>
+      <td class="c"><input type="radio" name="q14_3" value="sut" aria-label="Sesuai Urutan dan Tujuan"></td>
+      <td class="c"><input type="radio" name="q14_3" value="tsut" aria-label="Tidak Sesuai Urutan dan Tujuan"></td></tr>
+  </table></div>
+</section>
+  <!-- ================= SOAL 15 ================= -->
+  <section class="q" id="q15" data-q="15">
+  <div class="qhead"><span class="qno">Soal 15</span><span class="qtype">Pilihan Ganda Kompleks</span><span class="qstatus"></span></div>
+  <h3 class="stim">Teks Prosedur — Olahraga dan Ekonomi</h3>
+  <p>Untuk mengadakan kegiatan jalan sehat di sekolah, panitia perlu melakukan beberapa langkah. Pertama, tentukan tujuan, rute, dan waktu kegiatan. Kedua, hitung kebutuhan biaya, seperti air minum, nomor peserta, dan perlengkapan keselamatan. Ketiga, ajukan anggaran kepada pihak sekolah atau calon sponsor. Setelah memperoleh persetujuan, panitia mengumumkan kegiatan dan membuka pendaftaran. Pada hari pelaksanaan, petugas ditempatkan di titik-titik rute untuk membantu peserta. Setelah kegiatan selesai, panitia membuat laporan pemasukan dan pengeluaran sebagai bahan evaluasi.</p>
+  <p>Sebuah infografis pendukung prosedur akan sesuai dengan isi teks jika memuat ....</p>
+  <p class="instr">Klik pada setiap pilihan jawaban benar! Jawaban benar lebih dari satu.</p>
+  <div class="opts">
+    <label class="opt"><input type="checkbox" name="q15" value="a"><span>urutan perencanaan, penganggaran, pendaftaran, pelaksanaan, dan evaluasi</span></label>
+    <label class="opt"><input type="checkbox" name="q15" value="b"><span>contoh komponen biaya kegiatan</span></label>
+    <label class="opt"><input type="checkbox" name="q15" value="c"><span>pernyataan bahwa laporan keuangan tidak diperlukan</span></label>
+    <label class="opt"><input type="checkbox" name="q15" value="d"><span>penempatan petugas pada titik-titik rute</span></label>
+  </div>
+</section>
+  <!-- ================= SOAL 16 ================= -->
+  <section class="q" id="q16" data-q="16">
+  <div class="qhead"><span class="qno">Soal 16</span><span class="qtype">Pilihan Ganda</span><span class="qstatus"></span></div>
+  <h3 class="stim">Teks Eksplanasi — Iklim dan Pertanian</h3>
+  <p>Perubahan pola hujan dapat memengaruhi kegiatan pertanian. Ketika hujan datang lebih lambat dari biasanya, petani perlu menyesuaikan waktu tanam. Jika benih ditanam terlalu awal sementara air belum tersedia, pertumbuhan tanaman dapat terganggu. Sebaliknya, hujan yang turun sangat lebat dalam waktu singkat dapat menyebabkan genangan dan merusak tanaman. Untuk mengurangi risiko, petani dapat memantau informasi cuaca, memperbaiki saluran air, dan memilih varietas yang sesuai dengan kondisi setempat. Upaya tersebut tidak menghilangkan seluruh risiko, tetapi membantu petani mengambil keputusan yang lebih tepat.</p>
+  <p>Objek utama yang dijelaskan dalam teks adalah ....</p>
+  <div class="opts">
+    <label class="opt"><input type="radio" name="q16" value="a"><span>pengaruh perubahan pola hujan terhadap pertanian</span></label>
+    <label class="opt"><input type="radio" name="q16" value="b"><span>cara membuat pupuk dari sampah rumah tangga</span></label>
+    <label class="opt"><input type="radio" name="q16" value="c"><span>sejarah perdagangan hasil panen</span></label>
+    <label class="opt"><input type="radio" name="q16" value="d"><span>proses pembentukan gunung berapi</span></label>
+  </div>
+</section>
+  <!-- ================= SOAL 17 ================= -->
+  <section class="q" id="q17" data-q="17">
+  <div class="qhead"><span class="qno">Soal 17</span><span class="qtype">Hubungan Sebab-Akibat Tepat / Tidak Tepat</span><span class="qstatus"></span></div>
+  <h3 class="stim">Teks Eksplanasi — Iklim dan Pertanian</h3>
+  <p>Perubahan pola hujan dapat memengaruhi kegiatan pertanian. Ketika hujan datang lebih lambat dari biasanya, petani perlu menyesuaikan waktu tanam. Jika benih ditanam terlalu awal sementara air belum tersedia, pertumbuhan tanaman dapat terganggu. Sebaliknya, hujan yang turun sangat lebat dalam waktu singkat dapat menyebabkan genangan dan merusak tanaman. Untuk mengurangi risiko, petani dapat memantau informasi cuaca, memperbaiki saluran air, dan memilih varietas yang sesuai dengan kondisi setempat. Upaya tersebut tidak menghilangkan seluruh risiko, tetapi membantu petani mengambil keputusan yang lebih tepat.</p>
+  <p>Beri kategori Hubungan Sebab-Akibat Tepat atau Tidak Tepat.</p>
+  <div class="tscroll"><table class="mt">
+    <tr><th>Pernyataan</th><th class="c">Hubungan Sebab-Akibat Tepat</th><th class="c">Tidak Tepat</th></tr>
+    <tr><td>Hujan datang terlambat sehingga petani mungkin perlu menyesuaikan waktu tanam.</td>
+      <td class="c"><input type="radio" name="q17_1" value="sat" aria-label="Hubungan Sebab-Akibat Tepat"></td>
+      <td class="c"><input type="radio" name="q17_1" value="tt" aria-label="Tidak Tepat"></td></tr>
+    <tr><td>Hujan lebat dalam waktu singkat dapat menimbulkan genangan.</td>
+      <td class="c"><input type="radio" name="q17_2" value="sat" aria-label="Hubungan Sebab-Akibat Tepat"></td>
+      <td class="c"><input type="radio" name="q17_2" value="tt" aria-label="Tidak Tepat"></td></tr>
+    <tr><td>Pemantauan cuaca menjamin tidak akan ada gagal panen.</td>
+      <td class="c"><input type="radio" name="q17_3" value="sat" aria-label="Hubungan Sebab-Akibat Tepat"></td>
+      <td class="c"><input type="radio" name="q17_3" value="tt" aria-label="Tidak Tepat"></td></tr>
+  </table></div>
+</section>
+  <!-- ================= SOAL 18 ================= -->
+  <section class="q" id="q18" data-q="18">
+  <div class="qhead"><span class="qno">Soal 18</span><span class="qtype">Pilihan Ganda Kompleks</span><span class="qstatus"></span></div>
+  <h3 class="stim">Teks Eksplanasi — Iklim dan Pertanian</h3>
+  <p>Perubahan pola hujan dapat memengaruhi kegiatan pertanian. Ketika hujan datang lebih lambat dari biasanya, petani perlu menyesuaikan waktu tanam. Jika benih ditanam terlalu awal sementara air belum tersedia, pertumbuhan tanaman dapat terganggu. Sebaliknya, hujan yang turun sangat lebat dalam waktu singkat dapat menyebabkan genangan dan merusak tanaman. Untuk mengurangi risiko, petani dapat memantau informasi cuaca, memperbaiki saluran air, dan memilih varietas yang sesuai dengan kondisi setempat. Upaya tersebut tidak menghilangkan seluruh risiko, tetapi membantu petani mengambil keputusan yang lebih tepat.</p>
+  <p>Tindakan yang relevan untuk menghadapi perubahan pola hujan berdasarkan teks adalah ....</p>
+  <p class="instr">Klik pada setiap pilihan jawaban benar! Jawaban benar lebih dari satu.</p>
+  <div class="opts">
+    <label class="opt"><input type="checkbox" name="q18" value="a"><span>memantau informasi cuaca</span></label>
+    <label class="opt"><input type="checkbox" name="q18" value="b"><span>memperbaiki saluran air</span></label>
+    <label class="opt"><input type="checkbox" name="q18" value="c"><span>menanam tanpa mempertimbangkan ketersediaan air</span></label>
+    <label class="opt"><input type="checkbox" name="q18" value="d"><span>memilih varietas sesuai kondisi setempat</span></label>
+  </div>
+</section>
+  <!-- ================= SOAL 19 ================= -->
+  <section class="q" id="q19" data-q="19">
+  <div class="qhead"><span class="qno">Soal 19</span><span class="qtype">Pilihan Ganda</span><span class="qstatus"></span></div>
+  <h3 class="stim">Teks Ulasan/Tanggapan — Kesenian</h3>
+  <p>Pertunjukan wayang kulit di balai desa malam itu dikemas dengan menarik. Dalang mampu menghidupkan tokoh melalui suara yang berbeda-beda, sementara iringan gamelan membuat suasana semakin kuat. Cerita yang dibawakan mudah diikuti karena panitia menyediakan pengantar singkat sebelum pertunjukan. Meski demikian, beberapa bagian berlangsung cukup lama sehingga penonton anak-anak terlihat mulai kehilangan perhatian. Secara keseluruhan, pertunjukan ini layak diapresiasi karena menghibur sekaligus memperkenalkan nilai-nilai budaya kepada generasi muda. Penyelenggara dapat mempertimbangkan durasi yang lebih ringkas pada acara berikutnya.</p>
+  <p>Hal yang menjadi kelebihan pertunjukan menurut penulis adalah ....</p>
+  <div class="opts">
+    <label class="opt"><input type="radio" name="q19" value="a"><span>seluruh bagian pertunjukan berlangsung singkat</span></label>
+    <label class="opt"><input type="radio" name="q19" value="b"><span>dalang menghidupkan tokoh dengan suara berbeda</span></label>
+    <label class="opt"><input type="radio" name="q19" value="c"><span>tidak ada pengiring musik dalam pertunjukan</span></label>
+    <label class="opt"><input type="radio" name="q19" value="d"><span>cerita sulit dipahami penonton</span></label>
+  </div>
+</section>
+  <!-- ================= SOAL 20 ================= -->
+  <section class="q" id="q20" data-q="20">
+  <div class="qhead"><span class="qno">Soal 20</span><span class="qtype">Didukung Teks / Tidak Didukung Teks</span><span class="qstatus"></span></div>
+  <h3 class="stim">Teks Ulasan/Tanggapan — Kesenian</h3>
+  <p>Pertunjukan wayang kulit di balai desa malam itu dikemas dengan menarik. Dalang mampu menghidupkan tokoh melalui suara yang berbeda-beda, sementara iringan gamelan membuat suasana semakin kuat. Cerita yang dibawakan mudah diikuti karena panitia menyediakan pengantar singkat sebelum pertunjukan. Meski demikian, beberapa bagian berlangsung cukup lama sehingga penonton anak-anak terlihat mulai kehilangan perhatian. Secara keseluruhan, pertunjukan ini layak diapresiasi karena menghibur sekaligus memperkenalkan nilai-nilai budaya kepada generasi muda. Penyelenggara dapat mempertimbangkan durasi yang lebih ringkas pada acara berikutnya.</p>
+  <p>Beri kategori Didukung Teks atau Tidak Didukung Teks.</p>
+  <div class="tscroll"><table class="mt">
+    <tr><th>Pernyataan</th><th class="c">Didukung Teks</th><th class="c">Tidak Didukung Teks</th></tr>
+    <tr><td>Iringan gamelan membantu membangun suasana pertunjukan.</td>
+      <td class="c"><input type="radio" name="q20_1" value="dt" aria-label="Didukung Teks"></td>
+      <td class="c"><input type="radio" name="q20_1" value="tdt" aria-label="Tidak Didukung Teks"></td></tr>
+    <tr><td>Pengantar singkat membantu penonton mengikuti cerita.</td>
+      <td class="c"><input type="radio" name="q20_2" value="dt" aria-label="Didukung Teks"></td>
+      <td class="c"><input type="radio" name="q20_2" value="tdt" aria-label="Tidak Didukung Teks"></td></tr>
+    <tr><td>Penulis menyarankan agar pertunjukan wayang kulit dihentikan.</td>
+      <td class="c"><input type="radio" name="q20_3" value="dt" aria-label="Didukung Teks"></td>
+      <td class="c"><input type="radio" name="q20_3" value="tdt" aria-label="Tidak Didukung Teks"></td></tr>
+  </table></div>
+</section>
+  <!-- ================= SOAL 21 ================= -->
+  <section class="q" id="q21" data-q="21">
+  <div class="qhead"><span class="qno">Soal 21</span><span class="qtype">Pilihan Ganda Kompleks</span><span class="qstatus"></span></div>
+  <h3 class="stim">Teks Ulasan/Tanggapan — Kesenian</h3>
+  <p>Pertunjukan wayang kulit di balai desa malam itu dikemas dengan menarik. Dalang mampu menghidupkan tokoh melalui suara yang berbeda-beda, sementara iringan gamelan membuat suasana semakin kuat. Cerita yang dibawakan mudah diikuti karena panitia menyediakan pengantar singkat sebelum pertunjukan. Meski demikian, beberapa bagian berlangsung cukup lama sehingga penonton anak-anak terlihat mulai kehilangan perhatian. Secara keseluruhan, pertunjukan ini layak diapresiasi karena menghibur sekaligus memperkenalkan nilai-nilai budaya kepada generasi muda. Penyelenggara dapat mempertimbangkan durasi yang lebih ringkas pada acara berikutnya.</p>
+  <p>Penilaian yang paling seimbang terhadap ulasan tersebut adalah ....</p>
+  <p class="instr">Klik pada setiap pilihan jawaban benar! Jawaban benar lebih dari satu.</p>
+  <div class="opts">
+    <label class="opt"><input type="checkbox" name="q21" value="a"><span>Ulasan menyebut kelebihan pertunjukan sekaligus memberi saran perbaikan.</span></label>
+    <label class="opt"><input type="checkbox" name="q21" value="b"><span>Ulasan menyertakan alasan konkret, seperti kemampuan dalang dan iringan gamelan.</span></label>
+    <label class="opt"><input type="checkbox" name="q21" value="c"><span>Ulasan hanya berisi celaan tanpa menyebut manfaat pertunjukan.</span></label>
+    <label class="opt"><input type="checkbox" name="q21" value="d"><span>Saran memperpendek durasi berkaitan dengan perhatian penonton anak-anak.</span></label>
+  </div>
+</section>
+  <!-- ================= SOAL 22 ================= -->
+  <section class="q" id="q22" data-q="22">
+  <div class="qhead"><span class="qno">Soal 22</span><span class="qtype">Pilihan Ganda</span><span class="qstatus"></span></div>
+  <h3 class="stim">Teks Biografi</h3>
+  <p>R.A. Kartini dikenal sebagai tokoh yang memperjuangkan pendidikan bagi perempuan. Sejak muda, ia gemar membaca dan bertukar pikiran tentang keadaan masyarakat. Pada masa itu, kesempatan perempuan untuk memperoleh pendidikan masih terbatas. Kartini menyampaikan gagasannya melalui surat kepada sahabat-sahabatnya. Surat-surat tersebut kemudian dihimpun dan diterbitkan sehingga pemikirannya dapat dibaca lebih luas. Gagasan Kartini mendorong kesadaran tentang pentingnya pendidikan dan kesempatan belajar bagi perempuan. Perjuangannya dikenang sebagai bagian penting dalam sejarah pendidikan Indonesia.</p>
+  <p>Ikhtisar yang paling tepat berdasarkan teks adalah ....</p>
+  <div class="opts">
+    <label class="opt"><input type="radio" name="q22" value="a"><span>Kartini dikenal karena menolak kegiatan membaca dan menulis.</span></label>
+    <label class="opt"><input type="radio" name="q22" value="b"><span>Kartini memperjuangkan pendidikan perempuan dan menyampaikan gagasannya melalui surat.</span></label>
+    <label class="opt"><input type="radio" name="q22" value="c"><span>Kartini mendirikan seluruh sekolah di Indonesia seorang diri.</span></label>
+    <label class="opt"><input type="radio" name="q22" value="d"><span>Kartini hanya membahas kegiatan perdagangan dalam surat-suratnya.</span></label>
+  </div>
+</section>
+  <!-- ================= SOAL 23 ================= -->
+  <section class="q" id="q23" data-q="23">
+  <div class="qhead"><span class="qno">Soal 23</span><span class="qtype">Termasuk Informasi Penting / Bukan Informasi Penting dalam Ikhtisar</span><span class="qstatus"></span></div>
+  <h3 class="stim">Teks Biografi</h3>
+  <p>R.A. Kartini dikenal sebagai tokoh yang memperjuangkan pendidikan bagi perempuan. Sejak muda, ia gemar membaca dan bertukar pikiran tentang keadaan masyarakat. Pada masa itu, kesempatan perempuan untuk memperoleh pendidikan masih terbatas. Kartini menyampaikan gagasannya melalui surat kepada sahabat-sahabatnya. Surat-surat tersebut kemudian dihimpun dan diterbitkan sehingga pemikirannya dapat dibaca lebih luas. Gagasan Kartini mendorong kesadaran tentang pentingnya pendidikan dan kesempatan belajar bagi perempuan. Perjuangannya dikenang sebagai bagian penting dalam sejarah pendidikan Indonesia.</p>
+  <p>Beri kategori Termasuk Informasi Penting atau Bukan Informasi Penting dalam Ikhtisar.</p>
+  <div class="tscroll"><table class="mt">
+    <tr><th>Pernyataan</th><th class="c">Termasuk Informasi Penting</th><th class="c">Bukan Informasi Penting dalam Ikhtisar</th></tr>
+    <tr><td>Kartini memperjuangkan kesempatan pendidikan bagi perempuan.</td>
+      <td class="c"><input type="radio" name="q23_1" value="tip" aria-label="Termasuk Informasi Penting"></td>
+      <td class="c"><input type="radio" name="q23_1" value="bipi" aria-label="Bukan Informasi Penting dalam Ikhtisar"></td></tr>
+    <tr><td>Kartini menyampaikan gagasan melalui surat.</td>
+      <td class="c"><input type="radio" name="q23_2" value="tip" aria-label="Termasuk Informasi Penting"></td>
+      <td class="c"><input type="radio" name="q23_2" value="bipi" aria-label="Bukan Informasi Penting dalam Ikhtisar"></td></tr>
+    <tr><td>Warna kertas surat Kartini menjadi pokok utama perjuangannya.</td>
+      <td class="c"><input type="radio" name="q23_3" value="tip" aria-label="Termasuk Informasi Penting"></td>
+      <td class="c"><input type="radio" name="q23_3" value="bipi" aria-label="Bukan Informasi Penting dalam Ikhtisar"></td></tr>
+  </table></div>
+</section>
+  <!-- ================= SOAL 24 ================= -->
+  <section class="q" id="q24" data-q="24">
+  <div class="qhead"><span class="qno">Soal 24</span><span class="qtype">Pilihan Ganda Kompleks</span><span class="qstatus"></span></div>
+  <h3 class="stim">Teks Biografi</h3>
+  <p>R.A. Kartini dikenal sebagai tokoh yang memperjuangkan pendidikan bagi perempuan. Sejak muda, ia gemar membaca dan bertukar pikiran tentang keadaan masyarakat. Pada masa itu, kesempatan perempuan untuk memperoleh pendidikan masih terbatas. Kartini menyampaikan gagasannya melalui surat kepada sahabat-sahabatnya. Surat-surat tersebut kemudian dihimpun dan diterbitkan sehingga pemikirannya dapat dibaca lebih luas. Gagasan Kartini mendorong kesadaran tentang pentingnya pendidikan dan kesempatan belajar bagi perempuan. Perjuangannya dikenang sebagai bagian penting dalam sejarah pendidikan Indonesia.</p>
+  <p>Nilai keteladanan yang dapat diapresiasi dari kisah tersebut adalah ....</p>
+  <p class="instr">Klik pada setiap pilihan jawaban benar! Jawaban benar lebih dari satu.</p>
+  <div class="opts">
+    <label class="opt"><input type="checkbox" name="q24" value="a"><span>tekun mencari pengetahuan melalui membaca</span></label>
+    <label class="opt"><input type="checkbox" name="q24" value="b"><span>berani menyampaikan gagasan tentang pendidikan</span></label>
+    <label class="opt"><input type="checkbox" name="q24" value="c"><span>menganggap kesempatan belajar hanya penting bagi kelompok tertentu</span></label>
+    <label class="opt"><input type="checkbox" name="q24" value="d"><span>menggunakan tulisan untuk menyebarkan pemikiran</span></label>
+  </div>
+</section>
+  <!-- ================= SOAL 25 ================= -->
+  <section class="q" id="q25" data-q="25">
+  <div class="qhead"><span class="qno">Soal 25</span><span class="qtype">Pilihan Ganda</span><span class="qstatus"></span></div>
+  <h3 class="stim">Teks Puisi — “Pagi di Sawah”</h3>
+  <p>Kabut tipis memeluk pematang<br>Embun berkilau di ujung ilalang<br>Mentari menyibak tirai awan<br>Burung kecil menyambut harapan</p>
+  <p>Di antara lumpur dan benih<br>Petani menata hari dengan tabah<br>Angin mengantar nyanyian padi<br>Mengalun lembut di bumi yang ramah</p>
+  <p>Latar tempat yang paling kuat tergambar dalam puisi adalah ....</p>
+  <div class="opts">
+    <label class="opt"><input type="radio" name="q25" value="a"><span>pasar</span></label>
+    <label class="opt"><input type="radio" name="q25" value="b"><span>sawah</span></label>
+    <label class="opt"><input type="radio" name="q25" value="c"><span>terminal</span></label>
+    <label class="opt"><input type="radio" name="q25" value="d"><span>ruang kelas</span></label>
+  </div>
+</section>
+  <!-- ================= SOAL 26 ================= -->
+  <section class="q" id="q26" data-q="26">
+  <div class="qhead"><span class="qno">Soal 26</span><span class="qtype">Makna Kias / Makna Denotatif</span><span class="qstatus"></span></div>
+  <h3 class="stim">Teks Puisi — “Pagi di Sawah”</h3>
+  <p>Kabut tipis memeluk pematang<br>Embun berkilau di ujung ilalang<br>Mentari menyibak tirai awan<br>Burung kecil menyambut harapan</p>
+  <p>Di antara lumpur dan benih<br>Petani menata hari dengan tabah<br>Angin mengantar nyanyian padi<br>Mengalun lembut di bumi yang ramah</p>
+  <p>Beri kategori Makna Kias atau Makna Denotatif untuk ungkapan berikut.</p>
+  <div class="tscroll"><table class="mt">
+    <tr><th>Pernyataan</th><th class="c">Makna Kias</th><th class="c">Makna Denotatif</th></tr>
+    <tr><td>Kabut tipis memeluk pematang</td>
+      <td class="c"><input type="radio" name="q26_1" value="mk" aria-label="Makna Kias"></td>
+      <td class="c"><input type="radio" name="q26_1" value="md" aria-label="Makna Denotatif"></td></tr>
+    <tr><td>Embun berkilau di ujung ilalang</td>
+      <td class="c"><input type="radio" name="q26_2" value="mk" aria-label="Makna Kias"></td>
+      <td class="c"><input type="radio" name="q26_2" value="md" aria-label="Makna Denotatif"></td></tr>
+    <tr><td>Mentari menyibak tirai awan</td>
+      <td class="c"><input type="radio" name="q26_3" value="mk" aria-label="Makna Kias"></td>
+      <td class="c"><input type="radio" name="q26_3" value="md" aria-label="Makna Denotatif"></td></tr>
+  </table></div>
+</section>
+  <!-- ================= SOAL 27 ================= -->
+  <section class="q" id="q27" data-q="27">
+  <div class="qhead"><span class="qno">Soal 27</span><span class="qtype">Pilihan Ganda Kompleks</span><span class="qstatus"></span></div>
+  <h3 class="stim">Teks Puisi — “Pagi di Sawah”</h3>
+  <p>Kabut tipis memeluk pematang<br>Embun berkilau di ujung ilalang<br>Mentari menyibak tirai awan<br>Burung kecil menyambut harapan</p>
+  <p>Di antara lumpur dan benih<br>Petani menata hari dengan tabah<br>Angin mengantar nyanyian padi<br>Mengalun lembut di bumi yang ramah</p>
+  <p>Respons emosional yang sesuai terhadap suasana puisi adalah ....</p>
+  <p class="instr">Klik pada setiap pilihan jawaban benar! Jawaban benar lebih dari satu.</p>
+  <div class="opts">
+    <label class="opt"><input type="checkbox" name="q27" value="a"><span>merasa tenteram karena alam digambarkan damai</span></label>
+    <label class="opt"><input type="checkbox" name="q27" value="b"><span>merasa kagum pada ketekunan petani</span></label>
+    <label class="opt"><input type="checkbox" name="q27" value="c"><span>merasa takut karena puisi menggambarkan bencana besar</span></label>
+    <label class="opt"><input type="checkbox" name="q27" value="d"><span>merasa optimistis karena pagi dikaitkan dengan harapan</span></label>
+  </div>
+</section>
+  <!-- ================= SOAL 28 ================= -->
+  <section class="q" id="q28" data-q="28">
+  <div class="qhead"><span class="qno">Soal 28</span><span class="qtype">Pilihan Ganda</span><span class="qstatus"></span></div>
+  <h3 class="stim">Kutipan Cerpen/Novel</h3>
+  <p>Pagi itu, Dimas datang paling awal ke perpustakaan sekolah. Ia ingin mengembalikan buku yang dipinjamnya sekaligus mencari bahan untuk tugas kelompok. Ketika melihat beberapa buku berserakan di meja, ia merapikannya tanpa diminta. Tak lama kemudian, Rani datang dengan wajah cemas karena catatan tugasnya tertinggal di rumah. Dimas menawarkan salinan catatan yang telah ia buat. “Tenang, kita bisa mencari jalan keluarnya bersama,” katanya. Rani pun merasa lega. Mereka lalu menyusun kembali bahan presentasi sebelum bel masuk berbunyi.</p>
+  <p>Watak Dimas yang paling jelas ditunjukkan dalam kutipan adalah ....</p>
+  <div class="opts">
+    <label class="opt"><input type="radio" name="q28" value="a"><span>peduli dan suka membantu</span></label>
+    <label class="opt"><input type="radio" name="q28" value="b"><span>mudah marah dan ceroboh</span></label>
+    <label class="opt"><input type="radio" name="q28" value="c"><span>sombong dan tidak peduli</span></label>
+    <label class="opt"><input type="radio" name="q28" value="d"><span>pemalas dan suka menunda</span></label>
+  </div>
+</section>
+  <!-- ================= SOAL 29 ================= -->
+  <section class="q" id="q29" data-q="29">
+  <div class="qhead"><span class="qno">Soal 29</span><span class="qtype">Makna Ungkapan Sesuai / Tidak Sesuai</span><span class="qstatus"></span></div>
+  <h3 class="stim">Kutipan Cerpen/Novel</h3>
+  <p>Pagi itu, Dimas datang paling awal ke perpustakaan sekolah. Ia ingin mengembalikan buku yang dipinjamnya sekaligus mencari bahan untuk tugas kelompok. Ketika melihat beberapa buku berserakan di meja, ia merapikannya tanpa diminta. Tak lama kemudian, Rani datang dengan wajah cemas karena catatan tugasnya tertinggal di rumah. Dimas menawarkan salinan catatan yang telah ia buat. “Tenang, kita bisa mencari jalan keluarnya bersama,” katanya. Rani pun merasa lega. Mereka lalu menyusun kembali bahan presentasi sebelum bel masuk berbunyi.</p>
+  <p>Beri kategori Makna Ungkapan Sesuai atau Tidak Sesuai.</p>
+  <div class="tscroll"><table class="mt">
+    <tr><th>Pernyataan</th><th class="c">Makna Ungkapan Sesuai</th><th class="c">Tidak Sesuai</th></tr>
+    <tr><td>“Mencari jalan keluarnya bersama” berarti berusaha menemukan solusi secara bersama-sama.</td>
+      <td class="c"><input type="radio" name="q29_1" value="mus" aria-label="Makna Ungkapan Sesuai"></td>
+      <td class="c"><input type="radio" name="q29_1" value="ts" aria-label="Tidak Sesuai"></td></tr>
+    <tr><td>“Wajah cemas” menunjukkan Rani sedang merasa khawatir.</td>
+      <td class="c"><input type="radio" name="q29_2" value="mus" aria-label="Makna Ungkapan Sesuai"></td>
+      <td class="c"><input type="radio" name="q29_2" value="ts" aria-label="Tidak Sesuai"></td></tr>
+    <tr><td>“Datang paling awal” berarti Dimas datang setelah semua siswa pulang.</td>
+      <td class="c"><input type="radio" name="q29_3" value="mus" aria-label="Makna Ungkapan Sesuai"></td>
+      <td class="c"><input type="radio" name="q29_3" value="ts" aria-label="Tidak Sesuai"></td></tr>
+  </table></div>
+</section>
+  <!-- ================= SOAL 30 ================= -->
+  <section class="q" id="q30" data-q="30">
+  <div class="qhead"><span class="qno">Soal 30</span><span class="qtype">Pilihan Ganda Kompleks</span><span class="qstatus"></span></div>
+  <h3 class="stim">Kutipan Cerpen/Novel</h3>
+  <p>Pagi itu, Dimas datang paling awal ke perpustakaan sekolah. Ia ingin mengembalikan buku yang dipinjamnya sekaligus mencari bahan untuk tugas kelompok. Ketika melihat beberapa buku berserakan di meja, ia merapikannya tanpa diminta. Tak lama kemudian, Rani datang dengan wajah cemas karena catatan tugasnya tertinggal di rumah. Dimas menawarkan salinan catatan yang telah ia buat. “Tenang, kita bisa mencari jalan keluarnya bersama,” katanya. Rani pun merasa lega. Mereka lalu menyusun kembali bahan presentasi sebelum bel masuk berbunyi.</p>
+  <p>Tanggapan yang tepat terhadap tindakan tokoh dalam kutipan adalah ....</p>
+  <p class="instr">Klik pada setiap pilihan jawaban benar! Jawaban benar lebih dari satu.</p>
+  <div class="opts">
+    <label class="opt"><input type="checkbox" name="q30" value="a"><span>Sikap Dimas patut diteladani karena membantu tanpa diminta.</span></label>
+    <label class="opt"><input type="checkbox" name="q30" value="b"><span>Kerja sama dapat meringankan kesulitan yang dihadapi Rani.</span></label>
+    <label class="opt"><input type="checkbox" name="q30" value="c"><span>Dimas seharusnya membiarkan Rani menyelesaikan masalah sendirian.</span></label>
+    <label class="opt"><input type="checkbox" name="q30" value="d"><span>Kepedulian dapat diwujudkan melalui tindakan sederhana.</span></label>
+  </div>
+</section>
+    </main>
+    <div class="nav-soal">
+      <div class="ragu"><label><input type="checkbox" id="raguChk" onchange="toggleRagu(this.checked)"> 🚩 Ragu-ragu</label></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-abu" id="btnPrev" onclick="tampilSoal(idx-1)">← Sebelumnya</button>
+        <button class="btn btn-biru" id="btnNext" onclick="tampilSoal(idx+1)">Berikutnya →</button>
+      </div>
+    </div>
+  </div>
+  <div class="sidebar">
+    <h3>Daftar Soal</h3>
+    <div class="nav-grid" id="nav-grid"></div>
+    <div class="legenda">
+      <div><span class="dot" style="background:#0a3d91"></span> Sedang dikerjakan</div>
+      <div><span class="dot" style="background:#16a34a"></span> Sudah dijawab</div>
+      <div><span class="dot" style="background:#f59e0b"></span> Ragu-ragu</div>
+      <div><span class="dot" style="background:#f9fafb;border:1px solid #d1d5db"></span> Belum dijawab</div>
+    </div>
+    <button class="btn btn-hijau" style="width:100%;margin-top:14px" onclick="konfirmasiSelesai()">Selesai &amp; Lihat Hasil</button>
+  </div>
+</div>
+
+<div id="modal-selesai" class="modal hidden">
+  <div class="box">
+    <h3 style="margin-bottom:10px;color:#0a3d91">Kumpulkan Jawaban?</h3>
+    <p id="teks-konfirmasi"></p>
+    <button class="btn btn-abu" onclick="tutupModal()">Kembali</button>
+    <button class="btn btn-hijau" onclick="kumpulkan()">Ya, Kumpulkan</button>
+  </div>
+</div>
+
+<div id="layar-hasil" class="hidden"></div>
+
+<footer>Dikembangkan oleh Wartam - SMP Negeri 4 Majenang</footer>
+
+<script>
+"use strict";
+
+/* ---------- Kunci jawaban (dari Kunci Jawaban di docx) ---------- */
+var KEY={
+ 1:{t:'r',k:'a'},
+ 2:{t:'rows',names:['q2_1','q2_2','q2_3'],k:['s','ts','s']},
+ 3:{t:'c',k:['a','b','d']},
+ 4:{t:'r',k:'b'},
+ 5:{t:'rows',names:['q5_1','q5_2','q5_3'],k:['hl','tl','hl']},
+ 6:{t:'c',k:['a','b','d']},
+ 7:{t:'r',k:'b'},
+ 8:{t:'rows',names:['q8_1','q8_2','q8_3'],k:['mt','mt','tdt']},
+ 9:{t:'c',k:['a','b','d']},
+ 10:{t:'r',k:'b'},
+ 11:{t:'rows',names:['q11_1','q11_2','q11_3'],k:['dd','dd','tdd']},
+ 12:{t:'c',k:['a','c','d']},
+ 13:{t:'r',k:'b'},
+ 14:{t:'rows',names:['q14_1','q14_2','q14_3'],k:['sut','sut','tsut']},
+ 15:{t:'c',k:['a','b','d']},
+ 16:{t:'r',k:'a'},
+ 17:{t:'rows',names:['q17_1','q17_2','q17_3'],k:['sat','sat','tt']},
+ 18:{t:'c',k:['a','b','d']},
+ 19:{t:'r',k:'b'},
+ 20:{t:'rows',names:['q20_1','q20_2','q20_3'],k:['dt','dt','tdt']},
+ 21:{t:'c',k:['a','b','d']},
+ 22:{t:'r',k:'b'},
+ 23:{t:'rows',names:['q23_1','q23_2','q23_3'],k:['tip','tip','bipi']},
+ 24:{t:'c',k:['a','b','d']},
+ 25:{t:'r',k:'b'},
+ 26:{t:'rows',names:['q26_1','q26_2','q26_3'],k:['mk','md','mk']},
+ 27:{t:'c',k:['a','b','d']},
+ 28:{t:'r',k:'a'},
+ 29:{t:'rows',names:['q29_1','q29_2','q29_3'],k:['mus','mus','ts']},
+ 30:{t:'c',k:['a','b','d']}
+};
+var TOTAL=30, submitted=false, lastPayload=null, lastResult=null, hasilPayload=null;
+
+/* ---------- Metadata soal: elemen (dari Kisi-Kisi TKA) + bentuk + opsi ---------- */
+var META = [{"n": 1, "el": "Pemahaman Tekstual", "bentuk": "Pilihan Ganda", "vals": ["a", "b", "c", "d"]}, {"n": 2, "el": "Pemahaman Inferensial", "bentuk": "Sesuai / Tidak Sesuai", "perny": ["Berjalan kaki menjadi salah satu kebiasaan warga Kampung Naga.", "Pengetahuan tanaman lokal hanya diperoleh dari buku modern.", "Tradisi dan kesehatan masyarakat memiliki hubungan."], "cols": ["Sesuai", "Tidak Sesuai"], "colvals": ["s", "ts"], "names": ["q2_1", "q2_2", "q2_3"]}, {"n": 3, "el": "Evaluasi dan Apresiasi", "bentuk": "Pilihan Ganda Kompleks", "vals": ["a", "b", "c", "d"]}, {"n": 4, "el": "Pemahaman Tekstual", "bentuk": "Pilihan Ganda", "vals": ["a", "b", "c", "d"]}, {"n": 5, "el": "Pemahaman Inferensial", "bentuk": "Hubungan Logis / Tidak Logis", "perny": ["Pemilahan dari rumah dapat mengurangi sampah yang tercampur.", "Aplikasi digital otomatis membuat semua warga disiplin.", "Pendampingan dan pencatatan manual dapat membantu wilayah dengan akses internet terbatas."], "cols": ["Hubungan Logis", "Tidak Logis"], "colvals": ["hl", "tl"], "names": ["q5_1", "q5_2", "q5_3"]}, {"n": 6, "el": "Evaluasi dan Apresiasi", "bentuk": "Pilihan Ganda Kompleks", "vals": ["a", "b", "c", "d"]}, {"n": 7, "el": "Pemahaman Tekstual", "bentuk": "Pilihan Ganda", "vals": ["a", "b", "c", "d"]}, {"n": 8, "el": "Pemahaman Inferensial", "bentuk": "Mungkin Terjadi / Tidak Didukung Teks", "perny": ["Siswa lebih terlatih menyampaikan alasan berdasarkan bukti setelah melakukan pengamatan.", "Sekolah dapat melakukan percobaan sederhana tanpa alat laboratorium yang mahal.", "Pembelajaran sains akan lebih baik jika seluruh kegiatan praktik dihapus."], "cols": ["Mungkin Terjadi", "Tidak Didukung Teks"], "colvals": ["mt", "tdt"], "names": ["q8_1", "q8_2", "q8_3"]}, {"n": 9, "el": "Evaluasi dan Apresiasi", "bentuk": "Pilihan Ganda Kompleks", "vals": ["a", "b", "c", "d"]}, {"n": 10, "el": "Pemahaman Tekstual", "bentuk": "Pilihan Ganda", "vals": ["a", "b", "c", "d"]}, {"n": 11, "el": "Pemahaman Inferensial", "bentuk": "Dapat Disimpulkan / Tidak Dapat Disimpulkan", "perny": ["Seren Taun memiliki nilai budaya bagi masyarakat pendukungnya.", "Kegiatan wisata dapat memberi manfaat ekonomi bagi pelaku usaha lokal.", "Semua wisatawan selalu memahami aturan adat setempat."], "cols": ["Dapat Disimpulkan", "Tidak Dapat Disimpulkan"], "colvals": ["dd", "tdd"], "names": ["q11_1", "q11_2", "q11_3"]}, {"n": 12, "el": "Evaluasi dan Apresiasi", "bentuk": "Pilihan Ganda Kompleks", "vals": ["a", "b", "c", "d"]}, {"n": 13, "el": "Pemahaman Tekstual", "bentuk": "Pilihan Ganda", "vals": ["a", "b", "c", "d"]}, {"n": 14, "el": "Pemahaman Inferensial", "bentuk": "Sesuai Urutan dan Tujuan / Tidak Sesuai Urutan dan Tujuan", "perny": ["Panitia menentukan rute dan waktu sebelum mengajukan anggaran.", "Pendaftaran diumumkan setelah anggaran disetujui.", "Laporan pemasukan dan pengeluaran dibuat sebelum kegiatan direncanakan."], "cols": ["Sesuai Urutan dan Tujuan", "Tidak Sesuai Urutan dan Tujuan"], "colvals": ["sut", "tsut"], "names": ["q14_1", "q14_2", "q14_3"]}, {"n": 15, "el": "Evaluasi dan Apresiasi", "bentuk": "Pilihan Ganda Kompleks", "vals": ["a", "b", "c", "d"]}, {"n": 16, "el": "Pemahaman Tekstual", "bentuk": "Pilihan Ganda", "vals": ["a", "b", "c", "d"]}, {"n": 17, "el": "Pemahaman Inferensial", "bentuk": "Hubungan Sebab-Akibat Tepat / Tidak Tepat", "perny": ["Hujan datang terlambat sehingga petani mungkin perlu menyesuaikan waktu tanam.", "Hujan lebat dalam waktu singkat dapat menimbulkan genangan.", "Pemantauan cuaca menjamin tidak akan ada gagal panen."], "cols": ["Hubungan Sebab-Akibat Tepat", "Tidak Tepat"], "colvals": ["sat", "tt"], "names": ["q17_1", "q17_2", "q17_3"]}, {"n": 18, "el": "Evaluasi dan Apresiasi", "bentuk": "Pilihan Ganda Kompleks", "vals": ["a", "b", "c", "d"]}, {"n": 19, "el": "Pemahaman Tekstual", "bentuk": "Pilihan Ganda", "vals": ["a", "b", "c", "d"]}, {"n": 20, "el": "Pemahaman Inferensial", "bentuk": "Didukung Teks / Tidak Didukung Teks", "perny": ["Iringan gamelan membantu membangun suasana pertunjukan.", "Pengantar singkat membantu penonton mengikuti cerita.", "Penulis menyarankan agar pertunjukan wayang kulit dihentikan."], "cols": ["Didukung Teks", "Tidak Didukung Teks"], "colvals": ["dt", "tdt"], "names": ["q20_1", "q20_2", "q20_3"]}, {"n": 21, "el": "Evaluasi dan Apresiasi", "bentuk": "Pilihan Ganda Kompleks", "vals": ["a", "b", "c", "d"]}, {"n": 22, "el": "Pemahaman Tekstual", "bentuk": "Pilihan Ganda", "vals": ["a", "b", "c", "d"]}, {"n": 23, "el": "Pemahaman Inferensial", "bentuk": "Termasuk Informasi Penting / Bukan Informasi Penting dalam Ikhtisar", "perny": ["Kartini memperjuangkan kesempatan pendidikan bagi perempuan.", "Kartini menyampaikan gagasan melalui surat.", "Warna kertas surat Kartini menjadi pokok utama perjuangannya."], "cols": ["Termasuk Informasi Penting", "Bukan Informasi Penting dalam Ikhtisar"], "colvals": ["tip", "bipi"], "names": ["q23_1", "q23_2", "q23_3"]}, {"n": 24, "el": "Evaluasi dan Apresiasi", "bentuk": "Pilihan Ganda Kompleks", "vals": ["a", "b", "c", "d"]}, {"n": 25, "el": "Pemahaman Tekstual", "bentuk": "Pilihan Ganda", "vals": ["a", "b", "c", "d"]}, {"n": 26, "el": "Pemahaman Inferensial", "bentuk": "Makna Kias / Makna Denotatif", "perny": ["Kabut tipis memeluk pematang", "Embun berkilau di ujung ilalang", "Mentari menyibak tirai awan"], "cols": ["Makna Kias", "Makna Denotatif"], "colvals": ["mk", "md"], "names": ["q26_1", "q26_2", "q26_3"]}, {"n": 27, "el": "Evaluasi dan Apresiasi", "bentuk": "Pilihan Ganda Kompleks", "vals": ["a", "b", "c", "d"]}, {"n": 28, "el": "Pemahaman Tekstual", "bentuk": "Pilihan Ganda", "vals": ["a", "b", "c", "d"]}, {"n": 29, "el": "Pemahaman Inferensial", "bentuk": "Makna Ungkapan Sesuai / Tidak Sesuai", "perny": ["“Mencari jalan keluarnya bersama” berarti berusaha menemukan solusi secara bersama-sama.", "“Wajah cemas” menunjukkan Rani sedang merasa khawatir.", "“Datang paling awal” berarti Dimas datang setelah semua siswa pulang."], "cols": ["Makna Ungkapan Sesuai", "Tidak Sesuai"], "colvals": ["mus", "ts"], "names": ["q29_1", "q29_2", "q29_3"]}, {"n": 30, "el": "Evaluasi dan Apresiasi", "bentuk": "Pilihan Ganda Kompleks", "vals": ["a", "b", "c", "d"]}];
+var META_BY_N = {};
+META.forEach(function(m){ META_BY_N[m.n]=m; });
+
+var TOTAL_DETIK = 75*60;
+var idx = 0, ragu = new Set(), sisa = TOTAL_DETIK, timerJalan = null, mulaiWaktu = null;
+var ORDER = META.map(function(m){ return m.n; }); /* urutan tampil (diacak saat mulai) */
+var posDariId = {};
+function bangunPos(){ posDariId = {}; ORDER.forEach(function(n,i){ posDariId[n]=i; }); }
+bangunPos();
+var identitas = null;
+
+/* ---------- Kunci 1x per peserta (per perangkat; dicatat saat hasil berhasil terkirim) ---------- */
+var KUNCI_SELESAI='soal-tka-2026-bi-selesai';
+function kunciIdentitas(){ return [identitas.nama, identitas.kelas, identitas.tgl].join('|').toLowerCase(); }
+function bacaKunciSelesai(){ try{ return JSON.parse(localStorage.getItem(KUNCI_SELESAI)||'{}'); }catch(e){ return {}; } }
+function sudahSelesai(){ var k=bacaKunciSelesai(); return !!k[kunciIdentitas()]; }
+function catatSelesai(){ var k=bacaKunciSelesai(); k[kunciIdentitas()]=new Date().toISOString();
+  try{ localStorage.setItem(KUNCI_SELESAI, JSON.stringify(k)); }catch(e){} }
+function hapusKunciSelesai(){ var k=bacaKunciSelesai(); delete k[kunciIdentitas()];
+  try{ localStorage.setItem(KUNCI_SELESAI, JSON.stringify(k)); }catch(e){} }
+
+/* ---------- Draf tersimpan (lanjut setelah WiFi putus / tab tertutup) ---------- */
+var KUNCI_DRAF='soal-tka-2026-bi-draf', drafDipulihkan=false, drafDitanya=false;
+function kumpulJawaban(){
+  var j={};
+  document.querySelectorAll('#quiz input').forEach(function(inp){
+    if(!inp.checked) return;
+    if(inp.type==='checkbox'){ (j[inp.name]=j[inp.name]||[]).push(inp.value); }
+    else { j[inp.name]=inp.value; }
+  });
+  return j;
+}
+function adaJawaban(){ return document.querySelector('#quiz input:checked')!==null; }
+function bacaDraf(){
+  try{ return JSON.parse(localStorage.getItem(KUNCI_DRAF)||'null'); }catch(e){ return null; }
+}
+function simpanDraf(){
+  if(submitted) return;
+  if(!drafDipulihkan && !adaJawaban()) return;
+  try{
+    var nm=document.getElementById('in-nama').value.trim(),
+        kl=document.getElementById('in-kelas').value,
+        d=bacaDraf();
+    if(d && d.nama && d.kelas && nm && kl &&
+       (d.nama.toLowerCase()!==nm.toLowerCase() || d.kelas.toLowerCase()!==kl.toLowerCase())){
+      return;
+    }
+    localStorage.setItem(KUNCI_DRAF, JSON.stringify({
+      nama:nm, kelas:kl,
+      tgl:document.getElementById('in-tgl').value,
+      jk:document.getElementById('in-jk').value,
+      jawaban:kumpulJawaban(), sisa:sisa
+    }));
+  }catch(e){}
+}
+function pulihkanDraf(d){
+  Object.keys(d.jawaban||{}).forEach(function(nm){
+    var v=d.jawaban[nm];
+    document.querySelectorAll('#quiz input[name="'+nm+'"]').forEach(function(inp){
+      var cocok=Array.isArray(v) ? v.indexOf(inp.value)>=0 : inp.value===v;
+      if(cocok){
+        inp.checked=true;
+        var lab=inp.closest('.opt');
+        if(lab) lab.classList.add('sel');
+      }
+    });
+  });
+  if(typeof d.sisa==='number' && d.sisa>0){ sisa=Math.min(d.sisa, TOTAL_DETIK); }
+  if(d.tgl) document.getElementById('in-tgl').value=d.tgl;
+  if(d.jk) document.getElementById('in-jk').value=d.jk;
+  drafDipulihkan=true;
+  refreshNav();
+}
+function tanyaLanjut(){
+  if(submitted || drafDipulihkan || drafDitanya) return;
+  var nm=document.getElementById('in-nama').value.trim(),
+      kl=document.getElementById('in-kelas').value;
+  if(!nm || !kl) return;
+  var d=bacaDraf();
+  if(!d || !d.jawaban || Object.keys(d.jawaban).length===0) return;
+  if(d.sisa!==undefined && d.sisa<=0) return;
+  var tanpaNama = !d.nama && !d.kelas;
+  if(!tanpaNama && (d.nama.toLowerCase()!==nm.toLowerCase() || d.kelas.toLowerCase()!==kl.toLowerCase())) return;
+  drafDitanya=true;
+  var jml=Object.keys(d.jawaban).length;
+  var pesan = tanpaNama
+    ? 'Ditemukan jawaban tersimpan ('+jml+' soal sudah dijawab, tanpa nama). Lanjutkan dari jawaban tadi?'
+    : 'Ditemukan jawaban tersimpan untuk '+d.nama+' ('+d.kelas+') -- '+jml+' soal sudah dijawab. Lanjutkan dari jawaban tadi?';
+  if(confirm(pesan)){ pulihkanDraf(d); }
+}
+document.getElementById('in-nama').addEventListener('input', tanyaLanjut);
+document.getElementById('in-kelas').addEventListener('change', tanyaLanjut);
+window.addEventListener('pagehide', simpanDraf);
+
+function mulaiTes(){
+  var nama = document.getElementById('in-nama').value.trim();
+  var tgl = document.getElementById('in-tgl').value;
+  if(!nama){ alert("Isi nama lengkap dulu ya."); document.getElementById('in-nama').focus(); return; }
+  if(!tgl){ alert("Isi tanggal lahir dulu ya."); document.getElementById('in-tgl').focus(); return; }
+  identitas = { nama:nama, kelas:document.getElementById('in-kelas').value, tgl:tgl, jk:document.getElementById('in-jk').value };
+  var pesan = document.getElementById('pesan-blokir');
+  pesan.classList.add("hidden"); pesan.innerHTML = "";
+  /* Reset ulangan oleh guru: tanyakan ke server (/sudah-kirim)
+     apakah kode ini sudah mengirim kuis ini. Bila guru sudah
+     menghapus barisnya di /hasil, kunci 1x di perangkat ikut
+     dibuka dan murid bisa mulai lagi. Nama kuis = judul halaman
+     (document.title), sama dengan yang dibawa payload /kirim.
+     Bila server tidak menjawab (dibuka di luar KELANA / offline),
+     pakai kunci lokal seperti biasa. */
+  var btnMulai = document.getElementById('btn-mulai');
+  if(btnMulai) btnMulai.disabled = true;
+  fetch('/sudah-kirim?kuis='+encodeURIComponent(document.title), {credentials:'same-origin'})
+    .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+    .then(function(d){
+      if(d && d.ok === true){
+        if(d.sudah){ catatSelesai(); }
+        else { hapusKunciSelesai(); }
+      }
+      lanjutMulai();
+    })
+    .catch(function(){ lanjutMulai(); });
+}
+function lanjutMulai(){
+  var pesan = document.getElementById('pesan-blokir');
+  if(sudahSelesai()){
+    pesan.innerHTML = "⚠️ <b>"+identitas.nama+"</b> sudah mengerjakan Soal TKA 2026.<br>Setiap siswa hanya boleh mengerjakan satu kali. Hubungi guru jika ingin mengulang.";
+    pesan.classList.remove("hidden");
+    var btnMulai = document.getElementById('btn-mulai');
+    if(btnMulai) btnMulai.disabled = false;
+    return;
+  }
+  for(var i = ORDER.length-1; i > 0; i--){ var j = Math.floor(Math.random()*(i+1)); var t = ORDER[i]; ORDER[i] = ORDER[j]; ORDER[j] = t; }
+  bangunPos();
+  /* sisipkan lencana elemen di tiap kepala soal */
+  META.forEach(function(m){
+    var sec=document.getElementById('q'+m.n);
+    var head=sec.querySelector('.qhead');
+    if(head && !head.querySelector('.qel')){
+      var b=document.createElement('span');
+      b.className='badge badge-el qel'; b.textContent=m.el;
+      head.insertBefore(b, head.querySelector('.qstatus'));
+    }
+  });
+  document.getElementById("layar-mulai").classList.add("hidden");
+  document.getElementById("topbar").classList.remove("hidden");
+  document.getElementById("area-tes").classList.remove("hidden");
+  mulaiWaktu = Date.now();
+  bangunNav(); tampilSoal(0); jalanTimer();
+}
+function jalanTimer(){
+  var el = document.getElementById("timer");
+  function tulis(){
+    var m = Math.floor(sisa/60), d = sisa%60;
+    el.textContent = String(m).padStart(2,"0")+":"+String(d).padStart(2,"0");
+    if(sisa <= 300) el.classList.add("danger");
+  }
+  tulis();
+  timerJalan = setInterval(function(){
+    sisa--;
+    tulis();
+    if(sisa%10===0){ simpanDraf(); }
+    if(sisa <= 0){ clearInterval(timerJalan); kumpulkan(); }
+  },1000);
+}
+function bangunNav(){
+  var g = document.getElementById("nav-grid"); g.innerHTML = "";
+  ORDER.forEach(function(n,i){
+    var b = document.createElement("button");
+    b.id = "nav"+i; b.textContent = i+1;
+    b.onclick = function(){ tampilSoal(i); };
+    g.appendChild(b);
+  });
+}
+function picked(name){
+  var el=document.querySelector('input[name="'+name+'"]:checked');
+  return el?el.value:null;
+}
+function checkedVals(name){
+  var out=[]; document.querySelectorAll('input[name="'+name+'"]:checked').forEach(function(el){ out.push(el.value); });
+  return out;
+}
+function isAnswered(n){
+  var cfg=KEY[n];
+  if(cfg.t==='r') return picked('q'+n)!==null;
+  if(cfg.t==='c') return checkedVals('q'+n).length>0;
+  return cfg.names.every(function(nm){ return picked(nm)!==null; });
+}
+function refreshNav(){
+  ORDER.forEach(function(n,i){
+    var b = document.getElementById("nav"+i);
+    if(!b) return;
+    b.className = "";
+    if(i===idx) b.classList.add("aktif");
+    else if(ragu.has(i)) b.classList.add("ragu-flag");
+    else if(isAnswered(n)) b.classList.add("dijawab");
+  });
+}
+function tampilSoal(i){
+  if(i<0 || i>=ORDER.length) return;
+  idx = i;
+  var n = ORDER[i];
+  document.querySelectorAll('#quiz .q').forEach(function(s){ s.style.display='none'; });
+  var sec = document.getElementById('q'+n);
+  sec.style.display='';
+  var qno = sec.querySelector('.qno');
+  if(qno) qno.textContent = 'Soal ' + (i+1);
+  document.getElementById('raguChk').checked = ragu.has(i);
+  document.getElementById('btnPrev').style.visibility = i>0 ? 'visible' : 'hidden';
+  document.getElementById('btnNext').style.visibility = i<ORDER.length-1 ? 'visible' : 'hidden';
+  refreshNav();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+document.getElementById('quiz').addEventListener('change', function(e){
+  var lab=e.target.closest('.opt');
+  if(lab && e.target.type==='radio'){
+    lab.parentElement.querySelectorAll('.opt').forEach(function(o){o.classList.remove('sel');});
+    lab.classList.add('sel');
+  } else if(lab && e.target.type==='checkbox'){
+    lab.classList.toggle('sel', e.target.checked);
+  }
+  if(!submitted){ refreshNav(); simpanDraf(); }
+});
+function toggleRagu(on){ on?ragu.add(idx):ragu.delete(idx); refreshNav(); }
+function konfirmasiSelesai(){
+  var dijawab = ORDER.filter(function(n){ return isAnswered(n); }).length;
+  document.getElementById("teks-konfirmasi").innerHTML =
+    "Soal sudah dijawab: <b>"+dijawab+"</b> dari "+TOTAL+".<br>Soal belum dijawab: <b>"+(TOTAL-dijawab)+"</b>.<br>Soal ditandai ragu-ragu: <b>"+ragu.size+"</b>.";
+  document.getElementById("modal-selesai").classList.remove("hidden");
+}
+function tutupModal(){ document.getElementById("modal-selesai").classList.add("hidden"); }
+function benarTidak(n){
+  var cfg=KEY[n];
+  if(cfg.t==='r'){ return picked('q'+n)===cfg.k; }
+  if(cfg.t==='c'){ var mine=checkedVals('q'+n);
+    return mine.length===cfg.k.length && cfg.k.every(function(x){ return mine.indexOf(x)>=0; }); }
+  return cfg.names.every(function(nm,i){ return picked(nm)===cfg.k[i]; });
+}
+function kumpulkan(){
+  if(submitted) return;
+  clearInterval(timerJalan);
+  tutupModal();
+  submitted=true;
+  document.getElementById("topbar").classList.add("hidden");
+  document.getElementById("area-tes").classList.add("hidden");
+  var dur = TOTAL_DETIK - sisa;
+  var dm = Math.floor(dur/60), ds = dur%60;
+  var skor = 0; var perEl = {};
+  META.forEach(function(m){ perEl[m.el]=perEl[m.el]||{benar:0,total:0}; perEl[m.el].total++; });
+  var perSoal={};
+  ORDER.forEach(function(n){
+    var ok = benarTidak(n);
+    if(ok){ skor++; perEl[META_BY_N[n].el].benar++; }
+    var cfg=KEY[n], mine=[];
+    if(cfg.t==='r'){ var v=picked('q'+n); mine=v?[v]:[]; }
+    else if(cfg.t==='c'){ mine=checkedVals('q'+n); }
+    else { mine=cfg.names.map(function(nm){ return picked(nm)||'-'; }); }
+    perSoal[n]={benar:ok, jawaban:mine.join('|')};
+  });
+  document.querySelectorAll('#quiz input').forEach(function(inp){ inp.disabled=true; });
+  var nilai=Math.round(skor/TOTAL*100);
+  lastResult={benar:skor,total:TOTAL,nilai:nilai,perSoal:perSoal};
+  var detail = Array.from({length:TOTAL},function(_,k){ return k+1; })
+    .map(function(id){ return id+(benarTidak(id)?"B":"S"); }).join(" ");
+  hasilPayload = {
+    tipe: "Soal TKA 2026",
+    nama: identitas.nama, kelas: identitas.kelas, tglLahir: identitas.tgl, jk: identitas.jk,
+    skor: skor, total: TOTAL, persen: nilai,
+    tekstual: perEl["Pemahaman Tekstual"].benar + "/" + perEl["Pemahaman Tekstual"].total,
+    inferensial: perEl["Pemahaman Inferensial"].benar + "/" + perEl["Pemahaman Inferensial"].total,
+    evaluasi: perEl["Evaluasi dan Apresiasi"].benar + "/" + perEl["Evaluasi dan Apresiasi"].total,
+    durasi: dm + " mnt " + ds + " dtk",
+    detail: detail,
+    timestamp: new Date().toISOString()
+  };
+  lastPayload={
+    nama:identitas.nama, kelas:identitas.kelas,
+    nilai:nilai, benar:skor, total:TOTAL,
+    waktu:new Date().toISOString(),
+    sumber:'Soal TKA 2026 — Bahasa Indonesia',
+    jawaban:perSoal
+  };
+  var URUTAN_EL = ["Pemahaman Tekstual","Pemahaman Inferensial","Evaluasi dan Apresiasi"];
+  var rekapEl = URUTAN_EL.map(function(el){
+    var v=perEl[el];
+    return '<tr><td style="text-align:left">'+el+'</td><td>'+v.total+'</td><td>'+v.benar+'</td><td>'+Math.round(v.benar/v.total*100)+'%</td></tr>';
+  }).join("");
+  document.getElementById("layar-hasil").innerHTML = '<div class="hasil-panel">'
+    + '<h2 style="color:#0a3d91;text-align:center">🎯 Hasil Soal TKA 2026 — Bahasa Indonesia</h2>'
+    + '<div class="skor-besar"><div class="angka">'+skor+' / '+TOTAL+'</div><div style="color:#6b7280">Skor: '+nilai+'% • Waktu: '+dm+' mnt '+ds+' dtk</div></div>'
+    + '<div class="identitas-box"><b>👤 Identitas Peserta</b> &nbsp;<span class="badge badge-bentuk">TKA 2026</span><br>'
+    + 'Nama: '+identitas.nama+' &nbsp;•&nbsp; Kelas: '+identitas.kelas+' &nbsp;•&nbsp; Tgl Lahir: '+identitas.tgl+' &nbsp;•&nbsp; '+identitas.jk+'</div>'
+    + '<div style="text-align:center;margin:4px 0 16px">'
+    + '<button class="btn btn-hijau" id="btn-kirim" style="font-size:15px;padding:12px 28px" onclick="kirimKelana()">📤 Kirim Hasil ke KELANA</button>'
+    + '<div id="sendStatus" style="margin-top:8px;font-size:13.5px"></div>'
+    + '<div style="margin-top:10px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">'
+    + '<button class="btn btn-abu" id="kirimUlangBtn" type="button">Kirim Ulang ke KELANA</button>'
+    + '</div></div>'
+    + '<h3 style="color:#0a3d91;margin-bottom:6px">Rekap per Elemen Materi</h3>'
+    + '<table class="rekap"><tr><th>Elemen</th><th>Soal</th><th>Benar</th><th>%</th></tr>'+rekapEl+'</table>'
+    + '</div>';
+  document.getElementById("layar-hasil").classList.remove("hidden");
+  window.scrollTo({top:0});
+  document.getElementById('kirimUlangBtn').addEventListener('click', kirimKelana);
+  kirimKelana();
+}
+
+/* ---------- Kirim ke KELANA (jalur relatif /kirim) ---------- */
+/* Pengaman kirim ganda: tombol Kirim yang ditekan berulang (mis. WiFi
+   lambat, status lama tertahan di "Mengirim…") tidak boleh mengirim
+   berkali-kali. sedangMengirim menahan kiriman bersamaan; kedua tombol
+   dikunci saat mengirim dan tetap terkunci sesudah berhasil terkirim.
+   Bila gagal, tombol dibuka lagi supaya Kirim Ulang tetap bisa dipakai. */
+var sedangMengirim=false;
+function kunciTombolKirim(kunci){
+  var b1=document.getElementById('btn-kirim'), b2=document.getElementById('kirimUlangBtn');
+  if(b1) b1.disabled=kunci;
+  if(b2) b2.disabled=kunci;
+}
+function kirimKelana(){
+  var st=document.getElementById('sendStatus');
+  if(!lastPayload || sedangMengirim){ return; }
+  sedangMengirim=true;
+  kunciTombolKirim(true);
+  st.className=''; st.textContent='Mengirim hasil ke KELANA …';
+  fetch('/kirim', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(lastPayload)})
+    .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); })
+    .then(function(){ sedangMengirim=false;
+      st.className='ok'; st.textContent='✓ Hasil berhasil terkirim ke KELANA.';
+      var b1=document.getElementById('btn-kirim');
+      if(b1) b1.textContent='✓ Sudah Terkirim';
+      try{ localStorage.removeItem(KUNCI_DRAF); }catch(e){}
+      catatSelesai(); })
+    .catch(function(){ sedangMengirim=false; kunciTombolKirim(false);
+      st.className='warn'; st.textContent='⚠ Pengiriman ke KELANA gagal (halaman mungkin dibuka di luar server KELANA). Gunakan tombol Kirim Ulang.'; });
+}
+</script>
+</body>
+</html>

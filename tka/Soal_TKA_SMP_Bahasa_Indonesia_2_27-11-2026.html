@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tryout TKA — Bahasa Indonesia</title>
+<style>
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", Arial, sans-serif; background: #eef2f7; color: #1f2937; }
+  header.topbar { background: #0a3d91; color: #fff; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; }
+  header.topbar .judul { font-weight: 700; font-size: 16px; }
+  header.topbar .timer { background: #fff; color: #0a3d91; font-weight: 700; padding: 6px 14px; border-radius: 20px; font-size: 15px; }
+  header.topbar .timer.danger { background: #dc2626; color: #fff; }
+  .btn { border: none; border-radius: 8px; padding: 10px 20px; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .btn-biru { background: #0a3d91; color: #fff; }
+  .btn-biru:hover { background: #0d4cb5; }
+  .btn-hijau { background: #15803d; color: #fff; }
+  .btn-hijau:hover { background: #16a34a; }
+  .btn-abu { background: #9ca3af; color: #fff; }
+  .wrap { display: flex; gap: 16px; max-width: 1200px; margin: 16px auto; padding: 0 12px; align-items: flex-start; }
+  .soal-panel { flex: 1; background: #fff; border-radius: 12px; padding: 22px; box-shadow: 0 2px 8px rgba(0,0,0,.08); min-height: 480px; }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .badge { font-size: 12px; padding: 4px 10px; border-radius: 20px; font-weight: 600; }
+  .badge-el { background: #dbeafe; color: #0a3d91; }
+  .badge-bentuk { background: #fef3c7; color: #92400e; }
+  .badge-nomor { background: #0a3d91; color: #fff; }
+  .stimulus { background: #f0f7ff; border-left: 4px solid #0a3d91; padding: 12px 14px; border-radius: 0 8px 8px 0; margin-bottom: 14px; font-size: 14.5px; line-height: 1.65; }
+  .pertanyaan { font-size: 16px; font-weight: 600; line-height: 1.7; margin-bottom: 16px; }
+  .opsi { display: flex; flex-direction: column; gap: 10px; }
+  .opsi label { display: flex; gap: 10px; align-items: flex-start; border: 1px solid #d1d5db; border-radius: 8px; padding: 10px 12px; cursor: pointer; font-size: 15px; line-height: 1.6; transition: .15s; }
+  .opsi label:hover { border-color: #0a3d91; background: #f5f9ff; }
+  .opsi label.pilih { border-color: #0a3d91; background: #e8f0fe; }
+  .opsi .huruf { font-weight: 700; color: #0a3d91; min-width: 22px; }
+  .instruksi-mcma { background: #fffbeb; border: 1px dashed #d97706; padding: 8px 12px; border-radius: 8px; font-size: 13.5px; margin-bottom: 12px; color: #92400e; }
+  table.bs { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 14.5px; }
+  table.bs th, table.bs td { border: 1px solid #d1d5db; padding: 10px; text-align: left; }
+  table.bs th { background: #0a3d91; color: #fff; text-align: center; }
+  table.bs td.pilihan { text-align: center; white-space: nowrap; }
+  table.bs td.pilihan label { margin: 0 8px; cursor: pointer; font-weight: 600; }
+  .nav-soal { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; flex-wrap: wrap; gap: 10px; }
+  .ragu label { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; color: #92400e; font-weight: 600; }
+  .sidebar { width: 270px; background: #fff; border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,.08); position: sticky; top: 70px; }
+  .sidebar h3 { font-size: 14px; margin-bottom: 10px; color: #0a3d91; }
+  .nav-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .nav-grid button { aspect-ratio: 1; border-radius: 8px; border: 1px solid #d1d5db; background: #f9fafb; font-weight: 700; cursor: pointer; font-size: 14px; }
+  .nav-grid button.aktif { background: #0a3d91; color: #fff; border-color: #0a3d91; }
+  .nav-grid button.dijawab { background: #16a34a; color: #fff; border-color: #16a34a; }
+  .nav-grid button.ragu-flag { background: #f59e0b; color: #fff; border-color: #f59e0b; }
+  .legenda { margin-top: 12px; font-size: 12.5px; line-height: 2; }
+  .legenda span.dot { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
+  /* overlay mulai */
+  .overlay { position: fixed; inset: 0; background: rgba(10,61,145,.96); color: #fff; display: flex; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
+  .kartu-mulai { background: #fff; color: #1f2937; border-radius: 16px; padding: 32px; max-width: 620px; width: 100%; max-height: 92vh; overflow-y: auto; }
+  .kartu-mulai h1 { color: #0a3d91; font-size: 22px; margin-bottom: 6px; }
+  .kartu-mulai h2 { font-size: 14px; color: #6b7280; font-weight: 500; margin-bottom: 16px; }
+  .kartu-mulai ul { margin: 12px 0 12px 20px; line-height: 1.9; font-size: 14.5px; }
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0; }
+  .info-grid div { background: #eef4ff; border-radius: 8px; padding: 10px; font-size: 13.5px; }
+  .info-grid b { display: block; color: #0a3d91; font-size: 18px; }
+  /* hasil */
+  .hasil-panel { background: #fff; border-radius: 12px; padding: 28px; max-width: 900px; margin: 20px auto; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  .skor-besar { text-align: center; margin: 10px 0 20px; }
+  .skor-besar .angka { font-size: 56px; font-weight: 800; color: #0a3d91; }
+  table.rekap { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 14.5px; }
+  table.rekap th, table.rekap td { border: 1px solid #d1d5db; padding: 10px; text-align: center; }
+  table.rekap th { background: #0a3d91; color: #fff; }
+  .review-item { border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+  .review-item.benar { border-left: 5px solid #16a34a; }
+  .review-item.salah { border-left: 5px solid #dc2626; }
+  .review-item .kunci { font-size: 13.5px; margin-top: 8px; }
+  .review-item .bahas { background: #f0fdf4; border-radius: 8px; padding: 10px 12px; margin-top: 8px; font-size: 14px; line-height: 1.65; }
+  .tag-ok { color: #15803d; font-weight: 700; } .tag-no { color: #dc2626; font-weight: 700; }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; z-index: 90; padding: 20px; }
+  .modal .box { background: #fff; border-radius: 12px; padding: 24px; max-width: 420px; width: 100%; text-align: center; }
+  .modal .box p { margin-bottom: 18px; line-height: 1.7; }
+  .hidden { display: none !important; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0 4px; }
+  .form-grid label { font-size: 13.5px; font-weight: 600; color: #374151; display: flex; flex-direction: column; gap: 5px; }
+  .form-grid input, .form-grid select { padding: 9px 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; font-family: inherit; }
+  .identitas-box { background: #eef4ff; border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; font-size: 14.5px; line-height: 1.9; }
+  footer { text-align: center; color: #6b7280; font-size: 12.5px; padding: 18px; }
+  @media (max-width: 860px) {
+    .wrap { flex-direction: column; }
+    .sidebar { width: 100%; position: static; }
+    .info-grid { grid-template-columns: 1fr; }
+  }
+
+/* ---- isi soal (dari soal-tka-2026-ringan.html, aksen disamakan biru model) ---- */
+:root{
+    --bg:#eef1f6; --card:#ffffff; --ink:#1c2733; --muted:#5b6b7c; --line:#d9e0ea;
+    --opt:#f7f9fc; --opt-line:#e2e8f1; --accent:#0a3d91; --accent-ink:#ffffff;
+    --thead:#dbeafe; --thead-ink:#0a3d91; --ok:#157347; --ok-bg:#e3f4ea; --bad:#b02a2a; --bad-bg:#fbe7e7;
+    --chip:#e8eef7; --warn:#8a5a00; --warn-bg:#fff3d6;
+  }
+@media (max-width:560px){ .ident{ grid-template-columns:1fr; } }
+.qhead{ display:flex; align-items:center; gap:10px; margin-bottom:10px; flex-wrap:wrap; }
+.qno{ background:var(--accent); color:#fff; font-weight:700; border-radius:8px; padding:2px 11px; font-size:15px; }
+.qtype{ font-size:12.5px; font-weight:700; letter-spacing:.02em; background:var(--chip); color:var(--muted); border-radius:999px; padding:3px 10px; }
+.qstatus{ margin-left:auto; font-size:13px; font-weight:700; display:none; }
+.q h3.stim{ margin:2px 0 8px; font-size:16.5px; text-align:center; }
+.q p{ margin:7px 0; }
+.math{ font-family:Georgia, "Times New Roman", serif; font-style:italic; }
+.instr{ color:var(--accent); font-weight:700; margin:10px 0 6px; }
+.fig{ margin:12px 0; text-align:center; }
+.fig img{ max-width:100%; height:auto; border:1px solid var(--opt-line); border-radius:10px; background:#fff; }
+.note{ font-size:14.5px; }
+.opt{ display:flex; align-items:center; gap:11px; background:var(--opt); border:1.5px solid var(--opt-line);
+    border-radius:9px; padding:10px 14px; cursor:pointer; min-height:48px; }
+.opt:hover{ border-color:var(--accent); }
+.opt input{ width:20px; height:20px; flex:none; accent-color:var(--accent); cursor:pointer; }
+.opt .gimg{ max-width:100%; }
+.opt .gimg img{ max-width:460px; width:100%; height:auto; border-radius:6px; background:#fff; }
+table.mt{ border-collapse:collapse; width:100%; font-size:15px; }
+@media (max-width:560px){
+    table.mt{ font-size:14px; }
+    table.mt th, table.mt td{ padding:8px 7px; }
+    table.mt td.c, table.mt th.c{ width:56px; }
+    table.mt td input{ width:22px; height:22px; }
+    .q{ padding:15px 13px 13px; }
+  }
+table.mt th{ background:var(--thead); color:var(--thead-ink); text-align:left; padding:10px 12px; border:1px solid #a9c2e8; }
+table.mt td{ padding:10px 12px; border:1px solid var(--line); vertical-align:middle; }
+table.mt td.c, table.mt th.c{ text-align:center; width:92px; }
+table.mt td input{ width:21px; height:21px; accent-color:var(--accent); cursor:pointer; }
+td.cell-ok{ background:var(--ok-bg) !important; }
+td.cell-bad{ background:var(--bad-bg) !important; }
+table.data{ border-collapse:collapse; margin:10px auto; font-size:15px; min-width:min(480px,100%); }
+table.data th{ background:#ffe066; color:#333; padding:8px 14px; border:1px solid #d9c25a; text-align:center; }
+table.data td{ padding:7px 14px; border:1px solid var(--line); text-align:center; background:#fffaf0; color:#222; }
+.frac .num{ display:block; padding:0 7px; border-bottom:1.6px solid currentColor; line-height:1.25; }
+.frac .den{ display:block; padding:0 7px; line-height:1.25; }
+.notebook .rings{ display:flex; justify-content:space-around; margin:-26px 8px 4px; }
+.notebook .rings span{ width:26px; height:34px; border:5px solid #f5a623; border-bottom:none; border-radius:20px 20px 0 0; display:block; }
+.notebook .paper{ background:#fff; border-radius:8px; padding:16px 14px; text-align:center; color:#222; }
+.notebook .paper .ttl{ color:#e8762d; font-weight:700; margin-bottom:8px; }
+.notebook .paper .set{ font-weight:700; font-size:17px; }
+/* soal tampil satu per satu di dalam panel model */
+#panel-soal .q{ background:none; border:none; padding:0; margin:0; }
+#panel-soal .qhead{ margin-top:0; }
+#panel-soal .fig img{ background:#fff; }
+/* gambar diperkecil (permintaan 26 Nov 21:26): gambar soal maks 560px, gambar opsi maks 400px */
+.fig img{ max-width:560px; }
+.fig.md img{ max-width:560px; }
+.opt .gimg img{ max-width:400px; }
+
+</style>
+</head>
+<body>
+
+<div id="layar-mulai" class="overlay">
+  <div class="kartu-mulai">
+    <h1>📝 Tryout TKA — Bahasa Indonesia</h1>
+    <div><span class="badge badge-bentuk" style="font-size:14px">Tryout TKA</span></div>
+    <h2>Tryout Tes Kemampuan Akademik (TKA) Bahasa Indonesia</h2>
+    <div class="info-grid">
+      <div><b>15</b>Jumlah soal</div>
+      <div><b>30</b>Menit waktu pengerjaan</div>
+      <div><b>3</b>Elemen materi</div>
+    </div>
+    <ul>
+      <li><b>Elemen materi:</b> Membaca, Kebahasaan, Menulis.</li>
+      <li><b>Bentuk soal:</b> Pilihan Ganda, Pilihan Ganda Kompleks, Benar–Salah.</li>
+      <li>Gunakan tombol <b>nomor soal</b> di panel kanan untuk berpindah. Centang <b>Ragu-ragu</b> untuk menandai soal yang ingin ditinjau ulang.</li>
+      <li>Waktu habis → jawaban otomatis dikumpulkan. Klik <b>Selesai</b> bila sudah yakin.</li>
+      <li>Urutan soal <b>diacak</b> berbeda untuk setiap peserta.</li>
+      <li>Setiap peserta hanya dapat mengerjakan <b>satu kali</b> per perangkat.</li>
+      <li>Setelah selesai tersedia <b>skor per elemen</b>.</li>
+      <li>Jawaban tersimpan otomatis; bila WiFi putus atau tab tertutup, isi nama + kelas yang sama untuk melanjutkan.</li>
+    </ul>
+    <h3 style="color:#0a3d91;font-size:15px;margin:14px 0 4px">👤 Identitas Peserta</h3>
+    <div class="form-grid">
+      <label>Nama Lengkap<input id="in-nama" type="text" placeholder="Contoh: Budi Santoso" autocomplete="off"></label>
+      <label>Kelas<select id="in-kelas"><option>9A</option><option>9B</option><option>9C</option><option>9D</option><option>9E</option><option>9F</option></select></label>
+      <label>Tanggal Lahir<input id="in-tgl" type="date"></label>
+      <label>Jenis Kelamin<select id="in-jk"><option>Laki-laki</option><option>Perempuan</option></select></label>
+    </div>
+    <div id="pesan-blokir" class="hidden" style="margin-top:12px;padding:12px 14px;border-radius:10px;background:#fef3c7;border:1px solid #f59e0b;font-size:14px;line-height:1.7;color:#92400e"></div>
+    <button id="btn-mulai" class="btn btn-biru" style="width:100%;font-size:16px;padding:13px;margin-top:14px" onclick="mulaiTes()">Mulai Mengerjakan</button>
+  </div>
+</div>
+
+<header class="topbar hidden" id="topbar">
+  <div class="judul">📝 Tryout TKA — Bahasa Indonesia</div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
+    <div class="timer" id="timer">30:00</div>
+    <button class="btn btn-hijau" onclick="konfirmasiSelesai()">Selesai</button>
+  </div>
+</header>
+
+<div class="wrap hidden" id="area-tes">
+  <div class="soal-panel" id="panel-soal">
+    <main id="quiz">
+  <!-- ================= SOAL 1 ================= -->
+  <section class="q" id="q1" data-q="1">
+    <div class="qhead"><span class="qno">Soal 1</span><span class="qtype">Pilihan Ganda</span><span class="qstatus"></span></div>
+    <h3 class="stim">Sampah Plastik di Laut</h3>
+    <p>Sampah plastik di laut telah menjadi ancaman serius bagi kehidupan laut. Setiap tahun, jutaan ton sampah plastik dibuang ke laut. Sampah ini tidak mudah terurai dan dapat bertahan ratusan tahun. Penyu sering mengira kantong plastik sebagai ubur-ubur, makanannya, sehingga mati karena tersedak. Burung laut juga memakan serpihan plastik dan mati kelaparan karena perutnya penuh plastik. Untuk mengatasi masalah ini, pemerintah melarang penggunaan kantong plastik sekali pakai di beberapa daerah. Masyarakat juga diajak membawa tas belanja sendiri dan memilah sampah sejak dari rumah.</p>
+    <p>Gagasan utama teks tersebut adalah ….</p>
+    <div class="opts">
+      <label class="opt"><input type="radio" name="q1" value="a">Penyu sering mati karena memakan kantong plastik</label>
+      <label class="opt"><input type="radio" name="q1" value="b">Sampah plastik di laut mengancam kehidupan laut</label>
+      <label class="opt"><input type="radio" name="q1" value="c">Pemerintah melarang kantong plastik sekali pakai</label>
+      <label class="opt"><input type="radio" name="q1" value="d">Masyarakat diajak membawa tas belanja sendiri</label>
+    </div>
+  </section>
+  <!-- ================= SOAL 2 ================= -->
+  <section class="q" id="q2" data-q="2">
+    <div class="qhead"><span class="qno">Soal 2</span><span class="qtype">Pilihan Ganda</span><span class="qstatus"></span></div>
+    <h3 class="stim">Sampah Plastik di Laut</h3>
+    <p>Sampah plastik di laut telah menjadi ancaman serius bagi kehidupan laut. Setiap tahun, jutaan ton sampah plastik dibuang ke laut. Sampah ini tidak mudah terurai dan dapat bertahan ratusan tahun. Penyu sering mengira kantong plastik sebagai ubur-ubur, makanannya, sehingga mati karena tersedak. Burung laut juga memakan serpihan plastik dan mati kelaparan karena perutnya penuh plastik. Untuk mengatasi masalah ini, pemerintah melarang penggunaan kantong plastik sekali pakai di beberapa daerah. Masyarakat juga diajak membawa tas belanja sendiri dan memilah sampah sejak dari rumah.</p>
+    <p>Simpulan yang tepat berdasarkan isi teks adalah ….</p>
+    <div class="opts">
+      <label class="opt"><input type="radio" name="q2" value="a">Sampah plastik hanya berbahaya bagi penyu</label>
+      <label class="opt"><input type="radio" name="q2" value="b">Semua sampah di laut berasal dari kantong plastik</label>
+      <label class="opt"><input type="radio" name="q2" value="c">Pengurangan sampah plastik memerlukan peran pemerintah dan masyarakat</label>
+      <label class="opt"><input type="radio" name="q2" value="d">Burung laut mati karena tidak menemukan makanan</label>
+    </div>
+  </section>
+  <!-- ================= SOAL 3 ================= -->
+  <section class="q" id="q3" data-q="3">
+    <div class="qhead"><span class="qno">Soal 3</span><span class="qtype">Pilihan Ganda</span><span class="qstatus"></span></div>
+    <h3 class="stim">Sampah Plastik di Laut</h3>
+    <p>Sampah plastik di laut telah menjadi ancaman serius bagi kehidupan laut. Setiap tahun, jutaan ton sampah plastik dibuang ke laut. Sampah ini tidak mudah terurai dan dapat bertahan ratusan tahun. Penyu sering mengira kantong plastik sebagai ubur-ubur, makanannya, sehingga mati karena tersedak. Burung laut juga memakan serpihan plastik dan mati kelaparan karena perutnya penuh plastik. Untuk mengatasi masalah ini, pemerintah melarang penggunaan kantong plastik sekali pakai di beberapa daerah. Masyarakat juga diajak membawa tas belanja sendiri dan memilah sampah sejak dari rumah.</p>
+    <p>Kata “terurai” dalam kalimat “Sampah ini tidak mudah terurai” bermakna ….</p>
+    <div class="opts">
+      <label class="opt"><input type="radio" name="q3" value="a">hancur menjadi bagian-bagian kecil</label>
+      <label class="opt"><input type="radio" name="q3" value="b">terbawa arus laut</label>
+      <label class="opt"><input type="radio" name="q3" value="c">mengendap di dasar laut</label>
+      <label class="opt"><input type="radio" name="q3" value="d">berubah menjadi racun</label>
+    </div>
+  </section>
+  <!-- ================= SOAL 4 ================= -->
+  <section class="q" id="q4" data-q="4">
+    <div class="qhead"><span class="qno">Soal 4</span><span class="qtype">Pilihan Ganda</span><span class="qstatus"></span></div>
+    <h3 class="stim">Perpustakaan Keliling</h3>
+    <p>Setiap Sabtu pagi, mobil perpustakaan keliling berhenti di depan balai desa Sukamaju. Anak-anak berlari menyambut dengan gembira. Mereka berlomba memilih buku cerita, komik, dan buku pengetahuan. Pak Rudi, pustakawan, selalu membantu mereka menemukan buku yang sesuai dengan usia dan minat mereka. Menurut Pak Rudi, sejak perpustakaan keliling hadir tiga tahun lalu, minat baca anak-anak desa meningkat. Banyak anak yang kini rajin membaca dan prestasi belajar mereka membaik.</p>
+    <p>Informasi yang sesuai dengan isi teks adalah ….</p>
+    <div class="opts">
+      <label class="opt"><input type="radio" name="q4" value="a">Perpustakaan keliling datang setiap hari Minggu</label>
+      <label class="opt"><input type="radio" name="q4" value="b">Pak Rudi adalah kepala desa Sukamaju</label>
+      <label class="opt"><input type="radio" name="q4" value="c">Minat baca anak-anak meningkat sejak perpustakaan keliling hadir</label>
+      <label class="opt"><input type="radio" name="q4" value="d">Anak-anak hanya boleh meminjam buku cerita</label>
+    </div>
+  </section>
+  <!-- ================= SOAL 5 ================= -->
+  <section class="q" id="q5" data-q="5">
+    <div class="qhead"><span class="qno">Soal 5</span><span class="qtype">Pilihan Ganda</span><span class="qstatus"></span></div>
+    <h3 class="stim">Perpustakaan Keliling</h3>
+    <p>Setiap Sabtu pagi, mobil perpustakaan keliling berhenti di depan balai desa Sukamaju. Anak-anak berlari menyambut dengan gembira. Mereka berlomba memilih buku cerita, komik, dan buku pengetahuan. Pak Rudi, pustakawan, selalu membantu mereka menemukan buku yang sesuai dengan usia dan minat mereka. Menurut Pak Rudi, sejak perpustakaan keliling hadir tiga tahun lalu, minat baca anak-anak desa meningkat. Banyak anak yang kini rajin membaca dan prestasi belajar mereka membaik.</p>
+    <p>Tujuan utama penulis menyampaikan teks tersebut adalah ….</p>
+    <div class="opts">
+      <label class="opt"><input type="radio" name="q5" value="a">mengajak pembaca mengunjungi perpustakaan keliling</label>
+      <label class="opt"><input type="radio" name="q5" value="b">menginformasikan manfaat perpustakaan keliling bagi anak desa</label>
+      <label class="opt"><input type="radio" name="q5" value="c">mempromosikan buku-buku baru di perpustakaan</label>
+      <label class="opt"><input type="radio" name="q5" value="d">mengkritik minat baca anak desa yang rendah</label>
+    </div>
+  </section>
+  <!-- ================= SOAL 6 ================= -->
+  <section class="q" id="q6" data-q="6">
+    <div class="qhead"><span class="qno">Soal 6</span><span class="qtype">Pilihan Ganda Kompleks</span><span class="qstatus"></span></div>
+    <h3 class="stim">Perpustakaan Keliling</h3>
+    <p>Setiap Sabtu pagi, mobil perpustakaan keliling berhenti di depan balai desa Sukamaju. Anak-anak berlari menyambut dengan gembira. Mereka berlomba memilih buku cerita, komik, dan buku pengetahuan. Pak Rudi, pustakawan, selalu membantu mereka menemukan buku yang sesuai dengan usia dan minat mereka. Menurut Pak Rudi, sejak perpustakaan keliling hadir tiga tahun lalu, minat baca anak-anak desa meningkat. Banyak anak yang kini rajin membaca dan prestasi belajar mereka membaik.</p>
+    <p>Pernyataan yang sesuai dengan isi teks ditunjukkan oleh nomor ….</p>
+    <p class="instr">Pilih 2 jawaban yang tepat!</p>
+    <div class="opts">
+      <label class="opt"><input type="checkbox" name="q6" value="a">Mobil perpustakaan keliling datang setiap Sabtu pagi.</label>
+      <label class="opt"><input type="checkbox" name="q6" value="b">Pak Rudi membantu anak memilih buku.</label>
+      <label class="opt"><input type="checkbox" name="q6" value="c">Semua anak desa Sukamaju kini menjadi juara kelas.</label>
+      <label class="opt"><input type="checkbox" name="q6" value="d">Prestasi belajar anak membaik setelah rajin membaca.</label>
+    </div>
+  </section>
+  <!-- ================= SOAL 7 ================= -->
+  <section class="q" id="q7" data-q="7">
+    <div class="qhead"><span class="qno">Soal 7</span><span class="qtype">Pilihan Ganda</span><span class="qstatus"></span></div>
+    
+    <p>Pasangan kata yang keduanya baku adalah ….</p>
+    <div class="opts">
+      <label class="opt"><input type="radio" name="q7" value="a">apotik – jadwal</label>
+      <label class="opt"><input type="radio" name="q7" value="b">antre – cenderamata</label>
+      <label class="opt"><input type="radio" name="q7" value="c">ijin – karir</label>
+      <label class="opt"><input type="radio" name="q7" value="d">praktek – resiko</label>
+    </div>
+  </section>
+  <!-- ================= SOAL 8 ================= -->
+  <section class="q" id="q8" data-q="8">
+    <div class="qhead"><span class="qno">Soal 8</span><span class="qtype">Pilihan Ganda</span><span class="qstatus"></span></div>
+    
+    <p>Penggunaan tanda koma yang tepat terdapat pada kalimat ….</p>
+    <div class="opts">
+      <label class="opt"><input type="radio" name="q8" value="a">Setelah makan siang, kami beristirahat sejenak.</label>
+      <label class="opt"><input type="radio" name="q8" value="b">Buku, pensil dan penghapus, ada di dalam tas.</label>
+      <label class="opt"><input type="radio" name="q8" value="c">Dia membeli beras, gula, minyak, dan garam, di pasar.</label>
+      <label class="opt"><input type="radio" name="q8" value="d">Karena hujan, lebat kami berteduh di halte.</label>
+    </div>
+  </section>
+  <!-- ================= SOAL 9 ================= -->
+  <section class="q" id="q9" data-q="9">
+    <div class="qhead"><span class="qno">Soal 9</span><span class="qtype">Pilihan Ganda</span><span class="qstatus"></span></div>
+    
+    <p>Sinonim kata “gigih” adalah ….</p>
+    <div class="opts">
+      <label class="opt"><input type="radio" name="q9" value="a">malas</label>
+      <label class="opt"><input type="radio" name="q9" value="b">tekun</label>
+      <label class="opt"><input type="radio" name="q9" value="c">pintar</label>
+      <label class="opt"><input type="radio" name="q9" value="d">berani</label>
+    </div>
+  </section>
+  <!-- ================= SOAL 10 ================= -->
+  <section class="q" id="q10" data-q="10">
+    <div class="qhead"><span class="qno">Soal 10</span><span class="qtype">Pilihan Ganda</span><span class="qstatus"></span></div>
+    
+    <p>Antonim kata “dermawan” adalah ….</p>
+    <div class="opts">
+      <label class="opt"><input type="radio" name="q10" value="a">kikir</label>
+      <label class="opt"><input type="radio" name="q10" value="b">ramah</label>
+      <label class="opt"><input type="radio" name="q10" value="c">hemat</label>
+      <label class="opt"><input type="radio" name="q10" value="d">sabar</label>
+    </div>
+  </section>
+  <!-- ================= SOAL 11 ================= -->
+  <section class="q" id="q11" data-q="11">
+    <div class="qhead"><span class="qno">Soal 11</span><span class="qtype">Pilihan Ganda</span><span class="qstatus"></span></div>
+    
+    <p>Penulisan kata berimbuhan yang tepat terdapat pada kalimat ….</p>
+    <div class="opts">
+      <label class="opt"><input type="radio" name="q11" value="a">Ia mem-baca buku itu semalam.</label>
+      <label class="opt"><input type="radio" name="q11" value="b">Mereka menonton film di bioskop.</label>
+      <label class="opt"><input type="radio" name="q11" value="c">Ayah me-nyapu halaman setiap pagi.</label>
+      <label class="opt"><input type="radio" name="q11" value="d">Kami ber-sepeda ke sekolah.</label>
+    </div>
+  </section>
+  <!-- ================= SOAL 12 ================= -->
+  <section class="q" id="q12" data-q="12">
+    <div class="qhead"><span class="qno">Soal 12</span><span class="qtype">Pilihan Ganda</span><span class="qstatus"></span></div>
+    
+    <p>Kalimat efektif adalah ….</p>
+    <div class="opts">
+      <label class="opt"><input type="radio" name="q12" value="a">Para siswa-siswa diminta untuk segera berkumpul di lapangan.</label>
+      <label class="opt"><input type="radio" name="q12" value="b">Demi untuk meningkatkan prestasi, siswa harus rajin belajar.</label>
+      <label class="opt"><input type="radio" name="q12" value="c">Mereka membahas tentang masalah kebersihan lingkungan.</label>
+      <label class="opt"><input type="radio" name="q12" value="d">Kepala sekolah mengumumkan hasil lomba kemarin.</label>
+    </div>
+  </section>
+  <!-- ================= SOAL 13 ================= -->
+  <section class="q" id="q13" data-q="13">
+    <div class="qhead"><span class="qno">Soal 13</span><span class="qtype">Benar / Salah</span><span class="qstatus"></span></div>
+    
+    <p>Perhatikan kalimat-kalimat berikut!</p>
+    <p class="instr">Tentukan apakah setiap pernyataan berikut Benar atau Salah!</p>
+    <div class="tscroll"><table class="mt">
+      <tr><th>Pernyataan</th><th class="c">Benar</th><th class="c">Salah</th></tr>
+      <tr><td>“Dia adalah merupakan siswa yang paling rajin di kelas.”</td>
+        <td class="c"><input type="radio" name="q13_1" value="b" aria-label="Benar"></td>
+        <td class="c"><input type="radio" name="q13_1" value="s" aria-label="Salah"></td></tr>
+      <tr><td>“Semua siswa wajib memakai seragam pada hari Senin.”</td>
+        <td class="c"><input type="radio" name="q13_2" value="b" aria-label="Benar"></td>
+        <td class="c"><input type="radio" name="q13_2" value="s" aria-label="Salah"></td></tr>
+      <tr><td>“Para guru-guru mengadakan rapat di ruang guru.”</td>
+        <td class="c"><input type="radio" name="q13_3" value="b" aria-label="Benar"></td>
+        <td class="c"><input type="radio" name="q13_3" value="s" aria-label="Salah"></td></tr>
+    </table></div>
+  </section>
+  <!-- ================= SOAL 14 ================= -->
+  <section class="q" id="q14" data-q="14">
+    <div class="qhead"><span class="qno">Soal 14</span><span class="qtype">Benar / Salah</span><span class="qstatus"></span></div>
+    <h3 class="stim">Gotong Royong Membersihkan Selokan</h3>
+    <p>Gotong royong membersihkan selokan dilakukan warga RT 05 pada Minggu pagi. Mereka membawa cangkul, sapu, dan karung. Setelah selokan bersih, aliran air menjadi lancar dan lingkungan menjadi sehat.</p>
+    <p class="instr">Tentukan apakah setiap pernyataan berikut Benar atau Salah!</p>
+    <div class="tscroll"><table class="mt">
+      <tr><th>Pernyataan</th><th class="c">Benar</th><th class="c">Salah</th></tr>
+      <tr><td>Kalimat pertama paragraf tersebut merupakan kalimat topik.</td>
+        <td class="c"><input type="radio" name="q14_1" value="b" aria-label="Benar"></td>
+        <td class="c"><input type="radio" name="q14_1" value="s" aria-label="Salah"></td></tr>
+      <tr><td>Paragraf tersebut menceritakan kegiatan warga membersihkan selokan.</td>
+        <td class="c"><input type="radio" name="q14_2" value="b" aria-label="Benar"></td>
+        <td class="c"><input type="radio" name="q14_2" value="s" aria-label="Salah"></td></tr>
+      <tr><td>Paragraf tersebut berisi ajakan untuk membuang sampah sembarangan.</td>
+        <td class="c"><input type="radio" name="q14_3" value="b" aria-label="Benar"></td>
+        <td class="c"><input type="radio" name="q14_3" value="s" aria-label="Salah"></td></tr>
+    </table></div>
+  </section>
+  <!-- ================= SOAL 15 ================= -->
+  <section class="q" id="q15" data-q="15">
+    <div class="qhead"><span class="qno">Soal 15</span><span class="qtype">Pilihan Ganda Kompleks</span><span class="qstatus"></span></div>
+    
+    <p>Kalimat yang efektif ditunjukkan oleh nomor ….</p>
+    <p class="instr">Pilih 2 jawaban yang tepat!</p>
+    <div class="opts">
+      <label class="opt"><input type="checkbox" name="q15" value="a">“Buku itu bermanfaat bagi para pembaca.”</label>
+      <label class="opt"><input type="checkbox" name="q15" value="b">“Para siswa-siswa itu sedang berlatih menari.”</label>
+      <label class="opt"><input type="checkbox" name="q15" value="c">“Kami sekeluarga pergi berlibur ke pantai.”</label>
+      <label class="opt"><input type="checkbox" name="q15" value="d">“Dia adalah merupakan ketua kelas yang baru.”</label>
+    </div>
+  </section>
+      </main>
+    <div class="nav-soal">
+      <div class="ragu"><label><input type="checkbox" id="raguChk" onchange="toggleRagu(this.checked)"> 🚩 Ragu-ragu</label></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-abu" id="btnPrev" onclick="tampilSoal(idx-1)">← Sebelumnya</button>
+        <button class="btn btn-biru" id="btnNext" onclick="tampilSoal(idx+1)">Berikutnya →</button>
+      </div>
+    </div>
+  </div>
+  <div class="sidebar">
+    <h3>Daftar Soal</h3>
+    <div class="nav-grid" id="nav-grid"></div>
+    <div class="legenda">
+      <div><span class="dot" style="background:#0a3d91"></span> Sedang dikerjakan</div>
+      <div><span class="dot" style="background:#16a34a"></span> Sudah dijawab</div>
+      <div><span class="dot" style="background:#f59e0b"></span> Ragu-ragu</div>
+      <div><span class="dot" style="background:#f9fafb;border:1px solid #d1d5db"></span> Belum dijawab</div>
+    </div>
+    <button class="btn btn-hijau" style="width:100%;margin-top:14px" onclick="konfirmasiSelesai()">Selesai &amp; Lihat Hasil</button>
+  </div>
+</div>
+
+<div id="modal-selesai" class="modal hidden">
+  <div class="box">
+    <h3 style="margin-bottom:10px;color:#0a3d91">Kumpulkan Jawaban?</h3>
+    <p id="teks-konfirmasi"></p>
+    <button class="btn btn-abu" onclick="tutupModal()">Kembali</button>
+    <button class="btn btn-hijau" onclick="kumpulkan()">Ya, Kumpulkan</button>
+  </div>
+</div>
+
+<div id="layar-hasil" class="hidden"></div>
+
+<footer>Dikembangkan oleh Wartam - SMP Negeri 4 Majenang</footer>
+
+<script>
+"use strict";
+
+/* ---------- Kunci jawaban (verbatim dari soal-tka-2026-ringan.html) ---------- */
+var KEY={
+ 1:{t:'r',k:'b'}, 2:{t:'r',k:'c'}, 3:{t:'r',k:'a'}, 4:{t:'r',k:'c'}, 5:{t:'r',k:'b'},
+ 6:{t:'c',k:['a','d']},
+ 7:{t:'r',k:'b'}, 8:{t:'r',k:'a'}, 9:{t:'r',k:'b'}, 10:{t:'r',k:'a'}, 11:{t:'r',k:'b'},
+ 12:{t:'r',k:'d'},
+ 13:{t:'rows',names:['q13_1','q13_2','q13_3'],k:['s','b','s']},
+ 14:{t:'rows',names:['q14_1','q14_2','q14_3'],k:['b','b','s']},
+ 15:{t:'c',k:['a','c']}
+};
+var TOTAL=15, submitted=false, lastPayload=null, lastResult=null, hasilPayload=null;
+
+/* ---------- Metadata soal: elemen (dari Kisi-Kisi TKA) + bentuk + opsi ---------- */
+var META = [{"n": 1, "el": "Membaca", "bentuk": "Pilihan Ganda", "vals": ["a", "b", "c", "d"]}, {"n": 2, "el": "Membaca", "bentuk": "Pilihan Ganda", "vals": ["a", "b", "c", "d"]}, {"n": 3, "el": "Membaca", "bentuk": "Pilihan Ganda", "vals": ["a", "b", "c", "d"]}, {"n": 4, "el": "Membaca", "bentuk": "Pilihan Ganda", "vals": ["a", "b", "c", "d"]}, {"n": 5, "el": "Membaca", "bentuk": "Pilihan Ganda", "vals": ["a", "b", "c", "d"]}, {"n": 6, "el": "Membaca", "bentuk": "Pilihan Ganda Kompleks", "vals": ["a", "b", "c", "d"]}, {"n": 7, "el": "Kebahasaan", "bentuk": "Pilihan Ganda", "vals": ["a", "b", "c", "d"]}, {"n": 8, "el": "Kebahasaan", "bentuk": "Pilihan Ganda", "vals": ["a", "b", "c", "d"]}, {"n": 9, "el": "Kebahasaan", "bentuk": "Pilihan Ganda", "vals": ["a", "b", "c", "d"]}, {"n": 10, "el": "Kebahasaan", "bentuk": "Pilihan Ganda", "vals": ["a", "b", "c", "d"]}, {"n": 11, "el": "Kebahasaan", "bentuk": "Pilihan Ganda", "vals": ["a", "b", "c", "d"]}, {"n": 12, "el": "Menulis", "bentuk": "Pilihan Ganda", "vals": ["a", "b", "c", "d"]}, {"n": 13, "el": "Menulis", "bentuk": "Benar / Salah", "perny": ["“Dia adalah merupakan siswa yang paling rajin di kelas.”", "“Semua siswa wajib memakai seragam pada hari Senin.”", "“Para guru-guru mengadakan rapat di ruang guru.”"], "cols": ["Benar", "Salah"], "colvals": ["b", "s"], "names": ["q13_1", "q13_2", "q13_3"]}, {"n": 14, "el": "Menulis", "bentuk": "Benar / Salah", "perny": ["Kalimat pertama paragraf tersebut merupakan kalimat topik.", "Paragraf tersebut menceritakan kegiatan warga membersihkan selokan.", "Paragraf tersebut berisi ajakan untuk membuang sampah sembarangan."], "cols": ["Benar", "Salah"], "colvals": ["b", "s"], "names": ["q14_1", "q14_2", "q14_3"]}, {"n": 15, "el": "Menulis", "bentuk": "Pilihan Ganda Kompleks", "vals": ["a", "b", "c", "d"]}];
+var META_BY_N = {};
+META.forEach(function(m){ META_BY_N[m.n]=m; });
+
+var TOTAL_DETIK = 30*60;
+var idx = 0, ragu = new Set(), sisa = TOTAL_DETIK, timerJalan = null, mulaiWaktu = null;
+var ORDER = META.map(function(m){ return m.n; }); /* urutan tampil (diacak saat mulai) */
+var posDariId = {};
+function bangunPos(){ posDariId = {}; ORDER.forEach(function(n,i){ posDariId[n]=i; }); }
+bangunPos();
+var identitas = null;
+
+/* ---------- Kunci 1x per peserta (per perangkat; dicatat saat hasil berhasil terkirim) ---------- */
+var KUNCI_SELESAI='tryout-tka-bahasa-indonesia-selesai';
+function kunciIdentitas(){ return [identitas.nama, identitas.kelas, identitas.tgl].join('|').toLowerCase(); }
+function bacaKunciSelesai(){ try{ return JSON.parse(localStorage.getItem(KUNCI_SELESAI)||'{}'); }catch(e){ return {}; } }
+function sudahSelesai(){ var k=bacaKunciSelesai(); return !!k[kunciIdentitas()]; }
+function catatSelesai(){ var k=bacaKunciSelesai(); k[kunciIdentitas()]=new Date().toISOString();
+  try{ localStorage.setItem(KUNCI_SELESAI, JSON.stringify(k)); }catch(e){} }
+function hapusKunciSelesai(){ var k=bacaKunciSelesai(); delete k[kunciIdentitas()];
+  try{ localStorage.setItem(KUNCI_SELESAI, JSON.stringify(k)); }catch(e){} }
+
+/* ---------- Draf tersimpan (lanjut setelah WiFi putus / tab tertutup) ---------- */
+var KUNCI_DRAF='tryout-tka-bahasa-indonesia-draf', drafDipulihkan=false, drafDitanya=false;
+function kumpulJawaban(){
+  var j={};
+  document.querySelectorAll('#quiz input').forEach(function(inp){
+    if(!inp.checked) return;
+    if(inp.type==='checkbox'){ (j[inp.name]=j[inp.name]||[]).push(inp.value); }
+    else { j[inp.name]=inp.value; }
+  });
+  return j;
+}
+function adaJawaban(){ return document.querySelector('#quiz input:checked')!==null; }
+function bacaDraf(){
+  try{ return JSON.parse(localStorage.getItem(KUNCI_DRAF)||'null'); }catch(e){ return null; }
+}
+function simpanDraf(){
+  if(submitted) return;
+  if(!drafDipulihkan && !adaJawaban()) return;
+  try{
+    var nm=document.getElementById('in-nama').value.trim(),
+        kl=document.getElementById('in-kelas').value,
+        d=bacaDraf();
+    if(d && d.nama && d.kelas && nm && kl &&
+       (d.nama.toLowerCase()!==nm.toLowerCase() || d.kelas.toLowerCase()!==kl.toLowerCase())){
+      return;
+    }
+    localStorage.setItem(KUNCI_DRAF, JSON.stringify({
+      nama:nm, kelas:kl,
+      tgl:document.getElementById('in-tgl').value,
+      jk:document.getElementById('in-jk').value,
+      jawaban:kumpulJawaban(), sisa:sisa
+    }));
+  }catch(e){}
+}
+function pulihkanDraf(d){
+  Object.keys(d.jawaban||{}).forEach(function(nm){
+    var v=d.jawaban[nm];
+    document.querySelectorAll('#quiz input[name="'+nm+'"]').forEach(function(inp){
+      var cocok=Array.isArray(v) ? v.indexOf(inp.value)>=0 : inp.value===v;
+      if(cocok){
+        inp.checked=true;
+        var lab=inp.closest('.opt');
+        if(lab) lab.classList.add('sel');
+      }
+    });
+  });
+  if(typeof d.sisa==='number' && d.sisa>0){ sisa=Math.min(d.sisa, TOTAL_DETIK); }
+  if(d.tgl) document.getElementById('in-tgl').value=d.tgl;
+  if(d.jk) document.getElementById('in-jk').value=d.jk;
+  drafDipulihkan=true;
+  refreshNav();
+}
+function tanyaLanjut(){
+  if(submitted || drafDipulihkan || drafDitanya) return;
+  var nm=document.getElementById('in-nama').value.trim(),
+      kl=document.getElementById('in-kelas').value;
+  if(!nm || !kl) return;
+  var d=bacaDraf();
+  if(!d || !d.jawaban || Object.keys(d.jawaban).length===0) return;
+  if(d.sisa!==undefined && d.sisa<=0) return;
+  var tanpaNama = !d.nama && !d.kelas;
+  if(!tanpaNama && (d.nama.toLowerCase()!==nm.toLowerCase() || d.kelas.toLowerCase()!==kl.toLowerCase())) return;
+  drafDitanya=true;
+  var jml=Object.keys(d.jawaban).length;
+  var pesan = tanpaNama
+    ? 'Ditemukan jawaban tersimpan ('+jml+' soal sudah dijawab, tanpa nama). Lanjutkan dari jawaban tadi?'
+    : 'Ditemukan jawaban tersimpan untuk '+d.nama+' ('+d.kelas+') -- '+jml+' soal sudah dijawab. Lanjutkan dari jawaban tadi?';
+  if(confirm(pesan)){ pulihkanDraf(d); }
+}
+document.getElementById('in-nama').addEventListener('input', tanyaLanjut);
+document.getElementById('in-kelas').addEventListener('change', tanyaLanjut);
+window.addEventListener('pagehide', simpanDraf);
+
+function mulaiTes(){
+  var nama = document.getElementById('in-nama').value.trim();
+  var tgl = document.getElementById('in-tgl').value;
+  if(!nama){ alert("Isi nama lengkap dulu ya."); document.getElementById('in-nama').focus(); return; }
+  if(!tgl){ alert("Isi tanggal lahir dulu ya."); document.getElementById('in-tgl').focus(); return; }
+  identitas = { nama:nama, kelas:document.getElementById('in-kelas').value, tgl:tgl, jk:document.getElementById('in-jk').value };
+  var pesan = document.getElementById('pesan-blokir');
+  pesan.classList.add("hidden"); pesan.innerHTML = "";
+  /* Reset ulangan oleh guru: tanyakan ke server (/sudah-kirim)
+     apakah kode ini sudah mengirim kuis ini. Bila guru sudah
+     menghapus barisnya di /hasil, kunci 1x di perangkat ikut
+     dibuka dan murid bisa mulai lagi. Nama kuis = judul halaman
+     (document.title), sama dengan yang dibawa payload /kirim.
+     Bila server tidak menjawab (dibuka di luar KELANA / offline),
+     pakai kunci lokal seperti biasa. */
+  var btnMulai = document.getElementById('btn-mulai');
+  if(btnMulai) btnMulai.disabled = true;
+  fetch('/sudah-kirim?kuis='+encodeURIComponent(document.title), {credentials:'same-origin'})
+    .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+    .then(function(d){
+      if(d && d.ok === true){
+        if(d.sudah){ catatSelesai(); }
+        else { hapusKunciSelesai(); }
+      }
+      lanjutMulai();
+    })
+    .catch(function(){ lanjutMulai(); });
+}
+function lanjutMulai(){
+  var pesan = document.getElementById('pesan-blokir');
+  if(sudahSelesai()){
+    pesan.innerHTML = "⚠️ <b>"+identitas.nama+"</b> sudah mengerjakan Tryout TKA Bahasa Indonesia.<br>Setiap siswa hanya boleh mengerjakan satu kali. Hubungi guru jika ingin mengulang.";
+    pesan.classList.remove("hidden");
+    var btnMulai = document.getElementById('btn-mulai');
+    if(btnMulai) btnMulai.disabled = false;
+    return;
+  }
+  for(var i = ORDER.length-1; i > 0; i--){ var j = Math.floor(Math.random()*(i+1)); var t = ORDER[i]; ORDER[i] = ORDER[j]; ORDER[j] = t; }
+  bangunPos();
+  /* sisipkan lencana elemen di tiap kepala soal */
+  META.forEach(function(m){
+    var sec=document.getElementById('q'+m.n);
+    var head=sec.querySelector('.qhead');
+    if(head && !head.querySelector('.qel')){
+      var b=document.createElement('span');
+      b.className='badge badge-el qel'; b.textContent=m.el;
+      head.insertBefore(b, head.querySelector('.qstatus'));
+    }
+  });
+  document.getElementById("layar-mulai").classList.add("hidden");
+  document.getElementById("topbar").classList.remove("hidden");
+  document.getElementById("area-tes").classList.remove("hidden");
+  mulaiWaktu = Date.now();
+  bangunNav(); tampilSoal(0); jalanTimer();
+}
+function jalanTimer(){
+  var el = document.getElementById("timer");
+  function tulis(){
+    var m = Math.floor(sisa/60), d = sisa%60;
+    el.textContent = String(m).padStart(2,"0")+":"+String(d).padStart(2,"0");
+    if(sisa <= 300) el.classList.add("danger");
+  }
+  tulis();
+  timerJalan = setInterval(function(){
+    sisa--;
+    tulis();
+    if(sisa%10===0){ simpanDraf(); }
+    if(sisa <= 0){ clearInterval(timerJalan); kumpulkan(); }
+  },1000);
+}
+function bangunNav(){
+  var g = document.getElementById("nav-grid"); g.innerHTML = "";
+  ORDER.forEach(function(n,i){
+    var b = document.createElement("button");
+    b.id = "nav"+i; b.textContent = i+1;
+    b.onclick = function(){ tampilSoal(i); };
+    g.appendChild(b);
+  });
+}
+function picked(name){
+  var el=document.querySelector('input[name="'+name+'"]:checked');
+  return el?el.value:null;
+}
+function checkedVals(name){
+  var out=[]; document.querySelectorAll('input[name="'+name+'"]:checked').forEach(function(el){ out.push(el.value); });
+  return out;
+}
+function isAnswered(n){
+  var cfg=KEY[n];
+  if(cfg.t==='r') return picked('q'+n)!==null;
+  if(cfg.t==='c') return checkedVals('q'+n).length>0;
+  return cfg.names.every(function(nm){ return picked(nm)!==null; });
+}
+function refreshNav(){
+  ORDER.forEach(function(n,i){
+    var b = document.getElementById("nav"+i);
+    if(!b) return;
+    b.className = "";
+    if(i===idx) b.classList.add("aktif");
+    else if(ragu.has(i)) b.classList.add("ragu-flag");
+    else if(isAnswered(n)) b.classList.add("dijawab");
+  });
+}
+function tampilSoal(i){
+  if(i<0 || i>=ORDER.length) return;
+  idx = i;
+  var n = ORDER[i];
+  document.querySelectorAll('#quiz .q').forEach(function(s){ s.style.display='none'; });
+  var sec = document.getElementById('q'+n);
+  sec.style.display='';
+  var qno = sec.querySelector('.qno');
+  if(qno) qno.textContent = 'Soal ' + (i+1);
+  document.getElementById('raguChk').checked = ragu.has(i);
+  document.getElementById('btnPrev').style.visibility = i>0 ? 'visible' : 'hidden';
+  document.getElementById('btnNext').style.visibility = i<ORDER.length-1 ? 'visible' : 'hidden';
+  refreshNav();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+document.getElementById('quiz').addEventListener('change', function(e){
+  var lab=e.target.closest('.opt');
+  if(lab && e.target.type==='radio'){
+    lab.parentElement.querySelectorAll('.opt').forEach(function(o){o.classList.remove('sel');});
+    lab.classList.add('sel');
+  } else if(lab && e.target.type==='checkbox'){
+    lab.classList.toggle('sel', e.target.checked);
+  }
+  if(!submitted){ refreshNav(); simpanDraf(); }
+});
+function toggleRagu(on){ on?ragu.add(idx):ragu.delete(idx); refreshNav(); }
+function konfirmasiSelesai(){
+  var dijawab = ORDER.filter(function(n){ return isAnswered(n); }).length;
+  document.getElementById("teks-konfirmasi").innerHTML =
+    "Soal sudah dijawab: <b>"+dijawab+"</b> dari "+TOTAL+".<br>Soal belum dijawab: <b>"+(TOTAL-dijawab)+"</b>.<br>Soal ditandai ragu-ragu: <b>"+ragu.size+"</b>.";
+  document.getElementById("modal-selesai").classList.remove("hidden");
+}
+function tutupModal(){ document.getElementById("modal-selesai").classList.add("hidden"); }
+function benarTidak(n){
+  var cfg=KEY[n];
+  if(cfg.t==='r'){ return picked('q'+n)===cfg.k; }
+  if(cfg.t==='c'){ var mine=checkedVals('q'+n);
+    return mine.length===cfg.k.length && cfg.k.every(function(x){ return mine.indexOf(x)>=0; }); }
+  return cfg.names.every(function(nm,i){ return picked(nm)===cfg.k[i]; });
+}
+function kumpulkan(){
+  if(submitted) return;
+  clearInterval(timerJalan);
+  tutupModal();
+  submitted=true;
+  document.getElementById("topbar").classList.add("hidden");
+  document.getElementById("area-tes").classList.add("hidden");
+  var dur = TOTAL_DETIK - sisa;
+  var dm = Math.floor(dur/60), ds = dur%60;
+  var skor = 0; var perEl = {};
+  META.forEach(function(m){ perEl[m.el]=perEl[m.el]||{benar:0,total:0}; perEl[m.el].total++; });
+  var perSoal={};
+  ORDER.forEach(function(n){
+    var ok = benarTidak(n);
+    if(ok){ skor++; perEl[META_BY_N[n].el].benar++; }
+    var cfg=KEY[n], mine=[];
+    if(cfg.t==='r'){ var v=picked('q'+n); mine=v?[v]:[]; }
+    else if(cfg.t==='c'){ mine=checkedVals('q'+n); }
+    else { mine=cfg.names.map(function(nm){ return picked(nm)||'-'; }); }
+    perSoal[n]={benar:ok, jawaban:mine.join('|')};
+  });
+  document.querySelectorAll('#quiz input').forEach(function(inp){ inp.disabled=true; });
+  var nilai=Math.round(skor/TOTAL*100);
+  lastResult={benar:skor,total:TOTAL,nilai:nilai,perSoal:perSoal};
+  var detail = Array.from({length:TOTAL},function(_,k){ return k+1; })
+    .map(function(id){ return id+(benarTidak(id)?"B":"S"); }).join(" ");
+  hasilPayload = {
+    tipe: "Tryout TKA — Bahasa Indonesia",
+    nama: identitas.nama, kelas: identitas.kelas, tglLahir: identitas.tgl, jk: identitas.jk,
+    skor: skor, total: TOTAL, persen: nilai,
+    membaca: perEl["Membaca"].benar + "/" + perEl["Membaca"].total,
+    kebahasaan: perEl["Kebahasaan"].benar + "/" + perEl["Kebahasaan"].total,
+    menulis: perEl["Menulis"].benar + "/" + perEl["Menulis"].total,
+    durasi: dm + " mnt " + ds + " dtk",
+    detail: detail,
+    timestamp: new Date().toISOString()
+  };
+  lastPayload={
+    nama:identitas.nama, kelas:identitas.kelas,
+    nilai:nilai, benar:skor, total:TOTAL,
+    waktu:new Date().toISOString(),
+    sumber:'Tryout TKA — Bahasa Indonesia',
+    jawaban:perSoal
+  };
+  var URUTAN_EL = ["Membaca","Kebahasaan","Menulis"];
+  var rekapEl = URUTAN_EL.map(function(el){
+    var v=perEl[el];
+    return '<tr><td style="text-align:left">'+el+'</td><td>'+v.total+'</td><td>'+v.benar+'</td><td>'+Math.round(v.benar/v.total*100)+'%</td></tr>';
+  }).join("");
+  document.getElementById("layar-hasil").innerHTML = '<div class="hasil-panel">'
+    + '<h2 style="color:#0a3d91;text-align:center">🎯 Hasil Tryout TKA — Bahasa Indonesia</h2>'
+    + '<div class="skor-besar"><div class="angka">'+skor+' / '+TOTAL+'</div><div style="color:#6b7280">Skor: '+nilai+'% • Waktu: '+dm+' mnt '+ds+' dtk</div></div>'
+    + '<div class="identitas-box"><b>👤 Identitas Peserta</b> &nbsp;<span class="badge badge-bentuk">Tryout TKA</span><br>'
+    + 'Nama: '+identitas.nama+' &nbsp;•&nbsp; Kelas: '+identitas.kelas+' &nbsp;•&nbsp; Tgl Lahir: '+identitas.tgl+' &nbsp;•&nbsp; '+identitas.jk+'</div>'
+    + '<div style="text-align:center;margin:4px 0 16px">'
+    + '<button class="btn btn-hijau" id="btn-kirim" style="font-size:15px;padding:12px 28px" onclick="kirimKelana()">📤 Kirim Hasil ke KELANA</button>'
+    + '<div id="sendStatus" style="margin-top:8px;font-size:13.5px"></div>'
+    + '<div style="margin-top:10px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">'
+    + '<button class="btn btn-abu" id="kirimUlangBtn" type="button">Kirim Ulang ke KELANA</button>'
+    + '</div></div>'
+    + '<h3 style="color:#0a3d91;margin-bottom:6px">Rekap per Elemen Materi</h3>'
+    + '<table class="rekap"><tr><th>Elemen</th><th>Soal</th><th>Benar</th><th>%</th></tr>'+rekapEl+'</table>'
+    + '</div>';
+  document.getElementById("layar-hasil").classList.remove("hidden");
+  window.scrollTo({top:0});
+  document.getElementById('kirimUlangBtn').addEventListener('click', kirimKelana);
+  kirimKelana();
+}
+
+/* ---------- Kirim ke KELANA (jalur relatif /kirim) ---------- */
+/* Pengaman kirim ganda: tombol Kirim yang ditekan berulang (mis. WiFi
+   lambat, status lama tertahan di "Mengirim…") tidak boleh mengirim
+   berkali-kali. sedangMengirim menahan kiriman bersamaan; kedua tombol
+   dikunci saat mengirim dan tetap terkunci sesudah berhasil terkirim.
+   Bila gagal, tombol dibuka lagi supaya Kirim Ulang tetap bisa dipakai. */
+var sedangMengirim=false;
+function kunciTombolKirim(kunci){
+  var b1=document.getElementById('btn-kirim'), b2=document.getElementById('kirimUlangBtn');
+  if(b1) b1.disabled=kunci;
+  if(b2) b2.disabled=kunci;
+}
+function kirimKelana(){
+  var st=document.getElementById('sendStatus');
+  if(!lastPayload || sedangMengirim){ return; }
+  sedangMengirim=true;
+  kunciTombolKirim(true);
+  st.className=''; st.textContent='Mengirim hasil ke KELANA …';
+  fetch('/kirim', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(lastPayload)})
+    .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); })
+    .then(function(){ sedangMengirim=false;
+      st.className='ok'; st.textContent='✓ Hasil berhasil terkirim ke KELANA.';
+      var b1=document.getElementById('btn-kirim');
+      if(b1) b1.textContent='✓ Sudah Terkirim';
+      try{ localStorage.removeItem(KUNCI_DRAF); }catch(e){}
+      catatSelesai(); })
+    .catch(function(){ sedangMengirim=false; kunciTombolKirim(false);
+      st.className='warn'; st.textContent='⚠ Pengiriman ke KELANA gagal (halaman mungkin dibuka di luar server KELANA). Gunakan tombol Kirim Ulang.'; });
+}
+</script>
+</body>
+</html>
