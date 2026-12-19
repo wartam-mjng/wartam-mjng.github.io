@@ -26,7 +26,7 @@
   .badge-bentuk { background: #fef3c7; color: #92400e; }
   .badge-nomor { background: #0a3d91; color: #fff; }
   .stimulus { background: #f0f7ff; border-left: 4px solid #0a3d91; padding: 12px 14px; border-radius: 0 8px 8px 0; margin-bottom: 14px; font-size: 14.5px; line-height: 1.65; }
-  .pertanyaan { font-size: 16px; font-weight: 600; line-height: 1.7; margin-bottom: 16px; }
+  .pertanyaan { font-size: 16px; font-weight: 400; line-height: 1.7; margin-bottom: 16px; }
   .opsi { display: flex; flex-direction: column; gap: 10px; }
   .opsi label { display: flex; gap: 10px; align-items: flex-start; border: 1px solid #d1d5db; border-radius: 8px; padding: 10px 12px; cursor: pointer; font-size: 15px; line-height: 1.6; transition: .15s; }
   .opsi label:hover { border-color: #0a3d91; background: #f5f9ff; }
@@ -171,7 +171,7 @@ table.data td{ padding:7px 14px; border:1px solid var(--line); text-align:center
     <h3 style="color:#0a3d91;font-size:15px;margin:14px 0 4px">👤 Identitas Peserta</h3>
     <div class="form-grid">
       <label>Nama Lengkap<input id="in-nama" type="text" placeholder="Contoh: Budi Santoso" autocomplete="off"></label>
-      <label>Kelas<select id="in-kelas"><option>9A</option><option>9B</option><option>9C</option><option>9D</option><option>9E</option><option>9F</option></select></label>
+      <label>Kelas<select id="in-kelas"><option>9A</option><option>9B</option><option>9C</option><option>9D</option><option>9E</option><option>9F</option><option>9G</option><option>9H</option><option>9I</option><option>9J</option></select></label>
       <label>Tanggal Lahir<input id="in-tgl" type="date"></label>
       <label>Jenis Kelamin<select id="in-jk"><option>Laki-laki</option><option>Perempuan</option></select></label>
     </div>
@@ -742,6 +742,7 @@ function kumpulkan(){
   };
   lastPayload={
     nama:identitas.nama, kelas:identitas.kelas,
+    tglLahir:identitas.tgl, jk:identitas.jk,
     nilai:nilai, benar:skor, total:TOTAL,
     waktu:new Date().toISOString(),
     sumber:'Tryout TKA — Matematika',
@@ -762,14 +763,61 @@ function kumpulkan(){
     + '<div id="sendStatus" style="margin-top:8px;font-size:13.5px"></div>'
     + '<div style="margin-top:10px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">'
     + '<button class="btn btn-abu" id="kirimUlangBtn" type="button">Kirim Ulang ke KELANA</button>'
-    + '</div></div>'
+    + '<button class="btn btn-abu" id="btn-unduh-hasil" type="button">💾 Unduh Hasil (CSV)</button>'
+    + '<button class="btn btn-abu" id="btn-salin-hasil" type="button">📋 Salin Hasil</button>'
+    + '</div><div id="status-salinan" style="margin-top:8px;font-size:13.5px"></div></div>'
     + '<h3 style="color:#0a3d91;margin-bottom:6px">Rekap per Elemen Materi</h3>'
     + '<table class="rekap"><tr><th>Elemen</th><th>Soal</th><th>Benar</th><th>%</th></tr>'+rekapEl+'</table>'
     + '</div>';
   document.getElementById("layar-hasil").classList.remove("hidden");
   window.scrollTo({top:0});
   document.getElementById('kirimUlangBtn').addEventListener('click', kirimKelana);
+  document.getElementById('btn-unduh-hasil').addEventListener('click', unduhHasilCSV);
+  document.getElementById('btn-salin-hasil').addEventListener('click', salinHasil);
   kirimKelana();
+}
+
+/* ---------- Cadangan hasil: unduh CSV / salin (bila /kirim gagal) ---------- */
+function barisCSV(){
+  var p = hasilPayload; if(!p) return "";
+  var q = function(v){ return '"' + String(v==null?"":v).replace(/"/g,'""') + '"'; };
+  var dasar = ["nama","kelas","tglLahir","jk","skor","total","persen","durasi"];
+  var elemen = Object.keys(p).filter(function(k){
+    return dasar.indexOf(k)<0 && ["tipe","detail","timestamp"].indexOf(k)<0;
+  });
+  var kolom = dasar.concat(elemen).concat(["sumber","detail","timestamp"]);
+  var isi = dasar.map(function(k){ return p[k]; })
+    .concat(elemen.map(function(k){ return p[k]; }))
+    .concat([(lastPayload&&lastPayload.sumber)||p.tipe||"", p.detail, p.timestamp]);
+  return kolom.map(q).join(",") + "\n" + isi.map(q).join(",");
+}
+function unduhHasilCSV(){
+  if(!hasilPayload) return;
+  var bersih = function(s){ return String(s||"").replace(/[^a-zA-Z0-9]+/g,"-").replace(/^-+|-+$/g,""); };
+  var namaFile = "hasil-kuis-" + bersih(hasilPayload.nama) + "-" + bersih(hasilPayload.kelas) + ".csv";
+  var a = document.createElement("a");
+  var blob = new Blob(["\ufeff" + barisCSV()], {type:"text/csv;charset=utf-8"});
+  a.href = URL.createObjectURL(blob); a.download = namaFile;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 800);
+}
+function salinHasil(){
+  var p = hasilPayload; if(!p) return;
+  var el = document.getElementById("status-salinan");
+  var teks = "Hasil " + ((lastPayload&&lastPayload.sumber)||p.tipe||"Kuis")
+    + " | Nama: " + p.nama + " | Kelas: " + p.kelas
+    + " | Tgl Lahir: " + p.tglLahir + " | " + p.jk
+    + " | Nilai: " + p.persen + " (" + p.skor + "/" + p.total + ")"
+    + " | Durasi: " + p.durasi + " | Detail: " + p.detail;
+  var ok = function(){ if(el) el.innerHTML = '<span class="tag-ok">✔ Hasil tersalin — tempel ke chat/WA untuk dikirim ke guru.</span>'; };
+  var gagal = function(){ if(el) el.innerHTML = '<span class="tag-no">Gagal menyalin otomatis — gunakan tombol Unduh Hasil (CSV).</span>'; };
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(teks).then(ok, gagal); }
+  else {
+    var ta = document.createElement("textarea"); ta.value = teks;
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); ok(); }catch(e){ gagal(); }
+    ta.remove();
+  }
 }
 
 /* ---------- Kirim ke KELANA (jalur relatif /kirim) ---------- */
@@ -799,7 +847,7 @@ function kirimKelana(){
       try{ localStorage.removeItem(KUNCI_DRAF); }catch(e){}
       catatSelesai(); })
     .catch(function(){ sedangMengirim=false; kunciTombolKirim(false);
-      st.className='warn'; st.textContent='⚠ Pengiriman ke KELANA gagal (halaman mungkin dibuka di luar server KELANA). Gunakan tombol Kirim Ulang.'; });
+      st.className='warn'; st.textContent='⚠ Pengiriman ke KELANA gagal (halaman mungkin dibuka di luar server KELANA). Gunakan tombol Kirim Ulang, atau unduh hasilnya (CSV).'; });
 }
 </script>
 </body>
