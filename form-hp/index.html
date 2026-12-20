@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Form Nomor HP Murid — SMP Negeri 4 Majenang</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #eaf2ef;
+        --surface: #ffffff;
+        --surface-2: #f2f7f5;
+        --teks: #16241f;
+        --teks-lembut: #51655d;
+        --garis: #d3e0da;
+        --utama: #0b6e4f;
+        --utama-gelap: #084f39;
+        --utama-teks: #ffffff;
+        --aksen: #e9a13b;
+        --bahaya: #b3261e;
+        --bahaya-bg: #fdecea;
+        --sukses: #0b6e4f;
+        --sukses-bg: #e2f2ea;
+        --peringatan: #8a5a00;
+        --peringatan-bg: #fdf0d5;
+        --input-bg: #ffffff;
+        --bayangan: 0 1px 3px rgba(10, 50, 38, 0.10), 0 4px 14px rgba(10, 50, 38, 0.06);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d1714;
+          --surface: #16221e;
+          --surface-2: #1b2a25;
+          --teks: #e8f2ee;
+          --teks-lembut: #a3bab1;
+          --garis: #2b3f38;
+          --utama: #12805c;
+          --utama-gelap: #0b6e4f;
+          --aksen: #e9a13b;
+          --bahaya: #ff9d94;
+          --bahaya-bg: #3a1d1a;
+          --sukses: #5fd3a5;
+          --sukses-bg: #14352a;
+          --peringatan: #f2c66d;
+          --peringatan-bg: #382b12;
+          --input-bg: #101c18;
+          --bayangan: 0 1px 3px rgba(0, 0, 0, 0.4);
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--teks);
+        line-height: 1.5;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button, select, input { font: inherit; min-height: 44px; }
+      button { cursor: pointer; }
+      button:disabled { cursor: wait; opacity: 0.65; }
+      :focus-visible { outline: 3px solid var(--aksen); outline-offset: 2px; }
+
+      header {
+        background: linear-gradient(135deg, var(--utama-gelap), var(--utama) 70%);
+        color: #fff;
+        padding: 28px 20px 24px;
+      }
+      .bungkus { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+      header .bungkus { padding: 0; }
+      h1 { margin: 0 0 8px; font-size: clamp(1.45rem, 4.5vw, 2.1rem); font-weight: 800; line-height: 1.25; }
+      header p { margin: 0; max-width: 44rem; color: rgba(255, 255, 255, 0.92); font-size: 0.98rem; }
+
+      .bilah {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: var(--surface);
+        border-bottom: 1px solid var(--garis);
+        box-shadow: var(--bayangan);
+        padding: 14px 0 12px;
+      }
+      .ringkasan {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 16px;
+        font-weight: 700;
+        margin-bottom: 8px;
+      }
+      .ringkasan .tampil { font-weight: 500; color: var(--teks-lembut); font-size: 0.92rem; }
+      .progres {
+        flex: 1 1 160px;
+        height: 10px;
+        border-radius: 999px;
+        background: var(--surface-2);
+        border: 1px solid var(--garis);
+        overflow: hidden;
+      }
+      .progres > div {
+        height: 100%;
+        width: 0%;
+        background: var(--utama);
+        border-radius: 999px;
+        transition: width 0.35s ease;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .progres > div { transition: none; }
+      }
+      .saring {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 10px;
+      }
+      .saring label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; font-weight: 600; color: var(--teks-lembut); }
+      .saring .kolom-kelas { flex: 0 1 200px; }
+      .saring .kolom-cari { flex: 1 1 220px; }
+      select, input[type="search"], input[type="tel"] {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1.5px solid var(--garis);
+        border-radius: 10px;
+        background: var(--input-bg);
+        color: var(--teks);
+        font-size: 1rem;
+      }
+      select:focus, input:focus { border-color: var(--utama); outline: none; box-shadow: 0 0 0 3px var(--sukses-bg); }
+      .aksi {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 12px;
+      }
+      .tombol-utama, .tombol-kedua {
+        border-radius: 10px;
+        padding: 10px 18px;
+        font-weight: 700;
+        border: 1.5px solid var(--utama);
+      }
+      .tombol-utama { background: var(--utama); color: var(--utama-teks); flex: 1 1 220px; }
+      .tombol-utama:hover:not(:disabled) { background: var(--utama-gelap); }
+      .tombol-kedua { background: transparent; color: var(--utama); flex: 1 1 200px; }
+      @media (prefers-color-scheme: dark) { .tombol-kedua { color: var(--sukses); border-color: var(--sukses); } }
+      .tombol-kedua:hover:not(:disabled) { background: var(--sukses-bg); }
+      .status-global { margin: 10px 0 0; font-size: 0.93rem; font-weight: 600; display: none; }
+      .status-global.tampil { display: block; }
+      .status-global.sukses { color: var(--sukses); }
+      .status-global.gagal { color: var(--bahaya); }
+      .catatan-endpoint {
+        display: none;
+        margin: 12px 0 0;
+        padding: 10px 14px;
+        border-radius: 10px;
+        background: var(--peringatan-bg);
+        color: var(--peringatan);
+        font-size: 0.92rem;
+        font-weight: 600;
+      }
+      .catatan-endpoint.tampil { display: block; }
+
+      main { padding: 20px 0 8px; }
+      .daftar {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+      @media (min-width: 720px) { .daftar { grid-template-columns: 1fr 1fr; } }
+      @media (min-width: 1024px) { .daftar { grid-template-columns: 1fr 1fr 1fr; } }
+      .kartu {
+        background: var(--surface);
+        border: 1.5px solid var(--garis);
+        border-radius: 14px;
+        padding: 16px;
+        box-shadow: var(--bayangan);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .kartu.terkirim { border-color: var(--sukses); background: linear-gradient(0deg, var(--sukses-bg), var(--sukses-bg)) , var(--surface); background-blend-mode: normal; }
+      .kartu .atas { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+      .kartu h2 { margin: 0; font-size: 1.05rem; font-weight: 700; line-height: 1.35; }
+      .lencana-kelas {
+        flex: none;
+        background: var(--utama);
+        color: #fff;
+        font-weight: 800;
+        font-size: 0.85rem;
+        padding: 3px 10px;
+        border-radius: 999px;
+      }
+      .keterangan { margin: 0; font-size: 0.88rem; color: var(--teks-lembut); }
+      .keterangan .tanda {
+        display: inline-block;
+        padding: 1px 8px;
+        border-radius: 999px;
+        font-weight: 700;
+        font-size: 0.8rem;
+        margin-right: 6px;
+      }
+      .tanda.belum { background: var(--bahaya-bg); color: var(--bahaya); }
+      .tanda.periksa { background: var(--peringatan-bg); color: var(--peringatan); }
+      .tanda.sudah { background: var(--sukses-bg); color: var(--sukses); }
+      .baris-isian { display: flex; gap: 8px; margin-top: auto; }
+      .baris-isian input { flex: 1 1 auto; min-width: 0; }
+      .baris-isian button {
+        flex: none;
+        background: var(--utama);
+        color: var(--utama-teks);
+        border: none;
+        border-radius: 10px;
+        padding: 10px 20px;
+        font-weight: 700;
+      }
+      .baris-isian button:hover:not(:disabled) { background: var(--utama-gelap); }
+      .status-kartu { margin: 0; font-size: 0.9rem; font-weight: 600; display: none; }
+      .status-kartu.tampil { display: block; }
+      .status-kartu.sukses { color: var(--sukses); }
+      .status-kartu.gagal { color: var(--bahaya); }
+      .status-kartu.proses { color: var(--teks-lembut); }
+      .kosong {
+        text-align: center;
+        color: var(--teks-lembut);
+        padding: 48px 16px;
+        font-size: 1rem;
+        display: none;
+      }
+      .kosong.tampil { display: block; }
+      footer {
+        text-align: center;
+        color: var(--teks-lembut);
+        font-size: 0.9rem;
+        padding: 28px 16px 36px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="bungkus">
+        <h1>Form Nomor HP Murid — SMP Negeri 4 Majenang</h1>
+        <p>Daftar 97 murid yang nomor HP-nya belum tercatat dengan benar di data Kontak. Isikan nomor HP aktif tiap murid, lalu tekan <strong>Kirim</strong> pada kartunya, atau isi beberapa sekaligus dan tekan <strong>Kirim Semua yang Terisi</strong>.</p>
+      </div>
+    </header>
+
+    <div class="bilah">
+      <div class="bungkus">
+        <div class="ringkasan">
+          <span id="ringkasanTerkirim">Sudah terkirim: 0 dari 97 murid</span>
+          <div class="progres" role="progressbar" id="progresBar" aria-valuemin="0" aria-valuemax="97" aria-valuenow="0" aria-label="Kemajuan pengiriman nomor HP">
+            <div id="progresIsi"></div>
+          </div>
+          <span class="tampil" id="ringkasanTampil"></span>
+        </div>
+        <div class="saring">
+          <label class="kolom-kelas">
+            Kelas
+            <select id="pilihKelas" aria-label="Pilih kelas"></select>
+          </label>
+          <label class="kolom-cari">
+            Cari nama
+            <input type="search" id="cariNama" placeholder="Contoh: Saputra" autocomplete="off" />
+          </label>
+        </div>
+        <div class="aksi">
+          <button type="button" class="tombol-utama" id="tombolKirimSemua">Kirim Semua yang Terisi</button>
+          <button type="button" class="tombol-kedua" id="tombolUnduhCsv">Unduh CSV (cadangan)</button>
+        </div>
+        <p class="status-global" id="statusGlobal" aria-live="polite"></p>
+        <p class="catatan-endpoint" id="catatanEndpoint">Pengiriman ke spreadsheet belum aktif (URL_ENDPOINT masih kosong). Nomor yang sudah diisi tetap bisa disimpan lewat tombol Unduh CSV (cadangan).</p>
+      </div>
+    </div>
+
+    <main>
+      <div class="bungkus">
+        <div class="daftar" id="daftarMurid"></div>
+        <p class="kosong" id="pesanKosong">Tidak ada murid yang cocok dengan kelas dan kata pencarian ini.</p>
+      </div>
+    </main>
+
+    <footer>Dikembangkan oleh Wartam, S.Pd., SMP Negeri 4 Majenang</footer>
+
+    <script>
+      // =====================================================================
+      // URL_ENDPOINT: alamat Web App Google Apps Script penerima data.
+      //
+      // Cara mengisi sesudah deploy Apps Script:
+      // 1. Buka editor Apps Script yang terhubung ke spreadsheet Kontak.
+      // 2. Deploy > New deployment > Web app
+      //    (Execute as: Me, Who has access: Anyone).
+      // 3. Salin URL Web App yang berakhiran /exec, lalu tempel di antara
+      //    tanda kutip di bawah ini, contoh:
+      //    var URL_ENDPOINT = "https://script.google.com/macros/s/AKfycbyuqiU39XMu-mIYKrBC907F_jfhzMF-9zDKJOYicQaJeFibcm2HRUipQFUTyMmuRVcqEg/exec";
+      //
+      // Selama masih kosong, tombol Kirim menampilkan pesan bahwa
+      // pengiriman belum aktif, dan tombol Unduh CSV tetap berfungsi.
+      // =====================================================================
+      var URL_ENDPOINT = "";
+
+      // Data 97 murid hasil pencocokan data sekolah dengan sheet Kontak
+      // (20 Desember 2026): nama, kelas, keterangan status di Kontak.
+      var DATA_MURID = [{"nama": "Davana Maulana Putra", "kelas": "7B", "ket": "Belum ada di Kontak"}, {"nama": "Denis Febrian Maulana", "kelas": "7C", "ket": "Belum ada di Kontak"}, {"nama": "Hisam Rafi Fadilah", "kelas": "7C", "ket": "Belum ada di Kontak"}, {"nama": "Lidya Oktasila", "kelas": "7C", "ket": "Belum ada di Kontak"}, {"nama": "Soni Apriansyah", "kelas": "7C", "ket": "Mirip nama di Kontak: \"Sonu Apriansyah\" (7D) — kemungkinan ejaan berbeda", "namaKontak": "Sonu Apriansyah"}, {"nama": "Xena Cahya Kamila", "kelas": "7C", "ket": "Belum ada di Kontak"}, {"nama": "Dava Eryawan", "kelas": "7D", "ket": "Belum ada di Kontak"}, {"nama": "Ibnu Wafi Arrizqi", "kelas": "7D", "ket": "Belum ada di Kontak"}, {"nama": "Lucki Iza Mahendra", "kelas": "7D", "ket": "Belum ada di Kontak"}, {"nama": "Rapa Saputra", "kelas": "7D", "ket": "Di Kontak tertulis \"Rava Saputra\", nomornya kosong", "namaKontak": "Rava Saputra"}, {"nama": "Wulan Nabilah", "kelas": "7D", "ket": "Belum ada di Kontak"}, {"nama": "Sahnan Aryanto", "kelas": "7E", "ket": "Belum ada di Kontak"}, {"nama": "Tifani Juni Yanti", "kelas": "7E", "ket": "Di Kontak tertulis \"Tifani Junianti\"", "namaKontak": "Tifani Junianti"}, {"nama": "Topik Khoerulloh", "kelas": "7E", "ket": "Belum ada di Kontak"}, {"nama": "Aliya Nayla Haryani", "kelas": "7F", "ket": "Belum ada di Kontak"}, {"nama": "Khaela Sulistifani", "kelas": "7F", "ket": "Belum ada di Kontak"}, {"nama": "Raditia Muhamad", "kelas": "7F", "ket": "Belum ada di Kontak"}, {"nama": "Rehan Ramadan", "kelas": "7F", "ket": "Belum ada di Kontak"}, {"nama": "Zahra Aulia", "kelas": "7F", "ket": "Ada di Kontak dengan grup 8D"}, {"nama": "Irawan Safutra", "kelas": "8A", "ket": "Belum ada di Kontak"}, {"nama": "Kholiq Hidayat", "kelas": "8A", "ket": "Belum ada di Kontak"}, {"nama": "Rapi Pirmansah", "kelas": "8A", "ket": "Belum ada di Kontak"}, {"nama": "Setia Widodo", "kelas": "8A", "ket": "Belum ada di Kontak"}, {"nama": "Affika Mei Mulia", "kelas": "8B", "ket": "Belum ada di Kontak"}, {"nama": "Asifa Nur Azizah", "kelas": "8B", "ket": "Belum ada di Kontak"}, {"nama": "Citra Rama Daniya", "kelas": "8B", "ket": "Belum ada di Kontak"}, {"nama": "Dwi Eka Lestari", "kelas": "8B", "ket": "Belum ada di Kontak"}, {"nama": "Eka Kardimas", "kelas": "8B", "ket": "Belum ada di Kontak"}, {"nama": "Ifan Gunawan", "kelas": "8B", "ket": "Belum ada di Kontak"}, {"nama": "Inayah Rafiah Sakhi", "kelas": "8B", "ket": "Belum ada di Kontak"}, {"nama": "Irgi Pratama Putra", "kelas": "8B", "ket": "Belum ada di Kontak"}, {"nama": "Irwan Puji Santoso", "kelas": "8B", "ket": "Belum ada di Kontak"}, {"nama": "Kesya Amelia Putri", "kelas": "8B", "ket": "Belum ada di Kontak"}, {"nama": "Kholik Purnama", "kelas": "8B", "ket": "Belum ada di Kontak"}, {"nama": "Rafa Andrea", "kelas": "8B", "ket": "Belum ada di Kontak"}, {"nama": "Restu Hadi Pratama", "kelas": "8B", "ket": "Belum ada di Kontak"}, {"nama": "Selli Mutia", "kelas": "8B", "ket": "Belum ada di Kontak"}, {"nama": "Sovi Amelia", "kelas": "8B", "ket": "Belum ada di Kontak"}, {"nama": "Thitan Jisio", "kelas": "8B", "ket": "Belum ada di Kontak"}, {"nama": "Thufail Dwi Nugroho", "kelas": "8B", "ket": "Belum ada di Kontak"}, {"nama": "Tika Nuraeni", "kelas": "8B", "ket": "Belum ada di Kontak"}, {"nama": "Wendi Saputra", "kelas": "8B", "ket": "Belum ada di Kontak"}, {"nama": "Wita Okselia", "kelas": "8B", "ket": "Belum ada di Kontak"}, {"nama": "Cucu Adi Saputra", "kelas": "8C", "ket": "Belum ada di Kontak"}, {"nama": "Isnan Risyanto", "kelas": "8D", "ket": "Belum ada di Kontak"}, {"nama": "Khaerul Saputra", "kelas": "8D", "ket": "Belum ada di Kontak"}, {"nama": "Muhammad Reza Ardiyansyah", "kelas": "8D", "ket": "Belum ada di Kontak"}, {"nama": "Rizky Aditya", "kelas": "8D", "ket": "Belum ada di Kontak"}, {"nama": "Siska Dwi Pebriyanti", "kelas": "8D", "ket": "Belum ada di Kontak"}, {"nama": "Tata Juwantara", "kelas": "8D", "ket": "Belum ada di Kontak"}, {"nama": "Wa'ajdi Muhamad Jepriyanto", "kelas": "8D", "ket": "Belum ada di Kontak"}, {"nama": "Bernalis Agastiar", "kelas": "9A", "ket": "Belum ada di Kontak"}, {"nama": "Dafa Rizkian", "kelas": "9A", "ket": "Belum ada di Kontak"}, {"nama": "Dimas Okatama", "kelas": "9A", "ket": "Belum ada di Kontak"}, {"nama": "Kasto", "kelas": "9A", "ket": "Belum ada di Kontak"}, {"nama": "Reja Wisma Perdana", "kelas": "9A", "ket": "Belum ada di Kontak"}, {"nama": "Sidik Maulana", "kelas": "9A", "ket": "Belum ada di Kontak"}, {"nama": "Sopia Julianti", "kelas": "9A", "ket": "Belum ada di Kontak"}, {"nama": "Tegar Nopa Riyadi", "kelas": "9A", "ket": "Belum ada di Kontak"}, {"nama": "Wendi Hadi Permana", "kelas": "9A", "ket": "Belum ada di Kontak"}, {"nama": "Wikka Natalia Dwi Putri", "kelas": "9A", "ket": "Belum ada di Kontak"}, {"nama": "Wina Amelia", "kelas": "9A", "ket": "Belum ada di Kontak"}, {"nama": "Yoga Saputra", "kelas": "9A", "ket": "Belum ada di Kontak"}, {"nama": "Aathifah Vika Kamillah", "kelas": "9B", "ket": "Ada di Kontak dengan grup 9C"}, {"nama": "Azizzah Anggraeni", "kelas": "9B", "ket": "Ada di Kontak dengan grup 9C"}, {"nama": "Citra Anindia Putri", "kelas": "9B", "ket": "Ada di Kontak dengan grup 9C, 9C"}, {"nama": "Dandi Restu Indrafata", "kelas": "9B", "ket": "Belum ada di Kontak"}, {"nama": "Dani Abdul Rohim", "kelas": "9B", "ket": "Belum ada di Kontak"}, {"nama": "Egi Andika", "kelas": "9B", "ket": "Belum ada di Kontak"}, {"nama": "Fahmi Al Fariz", "kelas": "9B", "ket": "Belum ada di Kontak"}, {"nama": "Setiya Nur Cahyati", "kelas": "9B", "ket": "Belum ada di Kontak"}, {"nama": "Suci Fitriyani", "kelas": "9B", "ket": "Belum ada di Kontak"}, {"nama": "Wisnu Apriansah", "kelas": "9B", "ket": "Belum ada di Kontak"}, {"nama": "Adit Triyana", "kelas": "9C", "ket": "Ada di Kontak dengan grup 9D"}, {"nama": "Adrian Raffa Radhitya", "kelas": "9C", "ket": "Belum ada di Kontak"}, {"nama": "Afika", "kelas": "9C", "ket": "Belum ada di Kontak"}, {"nama": "Bayu Tirta Kuncoro", "kelas": "9C", "ket": "Belum ada di Kontak"}, {"nama": "Cyello Lesmana", "kelas": "9C", "ket": "Belum ada di Kontak"}, {"nama": "Delista Nur Adha", "kelas": "9C", "ket": "Ada di Kontak dengan grup 9D"}, {"nama": "Deri Febriyana", "kelas": "9C", "ket": "Ada di Kontak dengan grup 9D"}, {"nama": "Satrio", "kelas": "9C", "ket": "Belum ada di Kontak"}, {"nama": "Tegar Alfianto", "kelas": "9C", "ket": "Belum ada di Kontak"}, {"nama": "Tri Alfiyansah", "kelas": "9C", "ket": "Belum ada di Kontak"}, {"nama": "Dian Saputra", "kelas": "9D", "ket": "Belum ada di Kontak"}, {"nama": "Rafi Abdulgani", "kelas": "9D", "ket": "Belum ada di Kontak"}, {"nama": "Taofik Ismail", "kelas": "9D", "ket": "Belum ada di Kontak"}, {"nama": "Deden Saputra", "kelas": "9E", "ket": "Belum ada di Kontak"}, {"nama": "Huda Jynu Rijki", "kelas": "9E", "ket": "Belum ada di Kontak"}, {"nama": "Taufan Nur Fauzi", "kelas": "9E", "ket": "Ada di Kontak dengan grup 7D"}, {"nama": "Tio Aprilio", "kelas": "9E", "ket": "Belum ada di Kontak"}, {"nama": "Tri Wahyu Widadi", "kelas": "9E", "ket": "Belum ada di Kontak"}, {"nama": "Cahya Agus Saputra", "kelas": "9F", "ket": "Belum ada di Kontak"}, {"nama": "Dava Dwi Saputra", "kelas": "9F", "ket": "Belum ada di Kontak"}, {"nama": "Deni Alfiansyah", "kelas": "9F", "ket": "Belum ada di Kontak"}, {"nama": "Fernando Dani Setiawan", "kelas": "9F", "ket": "Belum ada di Kontak"}, {"nama": "Intan Raudlatusyarifah", "kelas": "9F", "ket": "Belum ada di Kontak"}, {"nama": "Taufik Nur Iman", "kelas": "9F", "ket": "Belum ada di Kontak"}];
+
+      var KUNCI_SIMPAN = "form-nomor-hp-murid-terkirim-v1";
+
+      var elDaftar = document.getElementById("daftarMurid");
+      var elPilihKelas = document.getElementById("pilihKelas");
+      var elCari = document.getElementById("cariNama");
+      var elRingkasan = document.getElementById("ringkasanTerkirim");
+      var elTampil = document.getElementById("ringkasanTampil");
+      var elProgresBar = document.getElementById("progresBar");
+      var elProgresIsi = document.getElementById("progresIsi");
+      var elStatusGlobal = document.getElementById("statusGlobal");
+      var elTombolSemua = document.getElementById("tombolKirimSemua");
+      var elTombolCsv = document.getElementById("tombolUnduhCsv");
+
+      function kunciMurid(m) { return m.nama + "|" + m.kelas; }
+
+      function muatTerkirim() {
+        try {
+          var mentah = localStorage.getItem(KUNCI_SIMPAN);
+          var hasil = mentah ? JSON.parse(mentah) : {};
+          return (hasil && typeof hasil === "object") ? hasil : {};
+        } catch (e) {
+          return {};
+        }
+      }
+
+      var terkirim = muatTerkirim();   // kunciMurid -> { nomor, waktu }
+      var isian = {};                  // indeks murid -> teks nomor yang diketik
+      var statusKartu = {};            // indeks murid -> { teks, jenis }
+      var indeksTampil = [];           // indeks murid yang sedang ditampilkan
+      var sedangKirimSemua = false;
+
+      DATA_MURID.forEach(function (m, i) {
+        var t = terkirim[kunciMurid(m)];
+        if (t && t.nomor) isian[i] = t.nomor;
+      });
+
+      function esc(teks) {
+        return String(teks)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      // Rapikan nomor Indonesia menjadi format 628... :
+      // terima 08..., 628..., +628..., atau 8... (spasi/tanda hubung dibuang).
+      function rapikanNomor(mentah) {
+        var digit = String(mentah || "").replace(/\D/g, "");
+        if (digit.indexOf("08") === 0) return "62" + digit.slice(1);
+        if (digit.indexOf("8") === 0) return "62" + digit;
+        return digit;
+      }
+
+      function nomorValid(nomor) {
+        return /^628\d{7,12}$/.test(nomor);
+      }
+
+      function tampilStatusGlobal(teks, jenis) {
+        elStatusGlobal.textContent = teks;
+        elStatusGlobal.className = "status-global tampil " + (jenis || "");
+      }
+
+      function perbaruiRingkasan() {
+        var jumlahTerkirim = DATA_MURID.filter(function (m) {
+          return !!terkirim[kunciMurid(m)];
+        }).length;
+        elRingkasan.textContent = "Sudah terkirim: " + jumlahTerkirim + " dari " + DATA_MURID.length + " murid";
+        elProgresBar.setAttribute("aria-valuemax", String(DATA_MURID.length));
+        elProgresBar.setAttribute("aria-valuenow", String(jumlahTerkirim));
+        elProgresIsi.style.width = (DATA_MURID.length ? (jumlahTerkirim / DATA_MURID.length) * 100 : 0) + "%";
+        elTampil.textContent = "Menampilkan " + indeksTampil.length + " murid";
+        var terisiTampil = indeksTampil.filter(function (i) {
+          return (isian[i] || "").trim() !== "";
+        }).length;
+        elTombolSemua.textContent = terisiTampil > 0
+          ? "Kirim Semua yang Terisi (" + terisiTampil + ")"
+          : "Kirim Semua yang Terisi";
+      }
+
+      function render() {
+        var kelas = elPilihKelas.value;
+        var kata = elCari.value.trim().toLowerCase();
+        indeksTampil = [];
+        var html = "";
+        DATA_MURID.forEach(function (m, i) {
+          if (kelas && m.kelas !== kelas) return;
+          if (kata && m.nama.toLowerCase().indexOf(kata) === -1 && m.kelas.toLowerCase().indexOf(kata) === -1) return;
+          indeksTampil.push(i);
+          var sudah = !!terkirim[kunciMurid(m)];
+          var st = statusKartu[i];
+          var tandaKet = m.ket === "Belum ada di Kontak"
+            ? '<span class="tanda belum">Belum ada</span>'
+            : '<span class="tanda periksa">Periksa</span>';
+          html += '<article class="kartu' + (sudah ? " terkirim" : "") + '">'
+            + '<div class="atas"><h2>' + esc(m.nama) + '</h2>'
+            + '<span class="lencana-kelas">' + esc(m.kelas) + "</span></div>"
+            + '<p class="keterangan">' + tandaKet + esc(m.ket)
+            + (sudah ? ' <span class="tanda sudah">&#10003; Sudah terkirim</span>' : "")
+            + "</p>"
+            + '<div class="baris-isian">'
+            + '<input type="tel" inputmode="tel" autocomplete="tel" data-isian="' + i + '"'
+            + ' placeholder="Contoh: 081234567890"'
+            + ' aria-label="Nomor HP ' + esc(m.nama) + ' kelas ' + esc(m.kelas) + '"'
+            + ' value="' + esc(isian[i] || "") + '" />'
+            + '<button type="button" data-kirim="' + i + '">' + (sudah ? "Kirim Ulang" : "Kirim") + "</button>"
+            + "</div>"
+            + '<p class="status-kartu' + (st ? " tampil " + st.jenis : "") + '" aria-live="polite">'
+            + (st ? esc(st.teks) : "") + "</p>"
+            + "</article>";
+        });
+        elDaftar.innerHTML = html;
+        document.getElementById("pesanKosong").className =
+          "kosong" + (indeksTampil.length === 0 ? " tampil" : "");
+        perbaruiRingkasan();
+      }
+
+      function simpanTerkirim() {
+        try { localStorage.setItem(KUNCI_SIMPAN, JSON.stringify(terkirim)); } catch (e) { /* abaikan */ }
+      }
+
+      // Kirim satu murid. Mengembalikan Promise<boolean> berhasil atau tidak.
+      function kirimSatu(i) {
+        var m = DATA_MURID[i];
+        var mentah = (isian[i] || "").trim();
+        if (!mentah) {
+          statusKartu[i] = { teks: "Nomor HP belum diisi.", jenis: "gagal" };
+          render();
+          return Promise.resolve(false);
+        }
+        var nomor = rapikanNomor(mentah);
+        if (!nomorValid(nomor)) {
+          statusKartu[i] = {
+            teks: "Nomor tidak valid. Gunakan nomor HP Indonesia diawali 08, 628, atau 8, dengan total 10–15 digit. Contoh: 081234567890.",
+            jenis: "gagal"
+          };
+          render();
+          return Promise.resolve(false);
+        }
+        if (!URL_ENDPOINT) {
+          statusKartu[i] = {
+            teks: "Pengiriman ke spreadsheet belum aktif (URL_ENDPOINT masih kosong). Gunakan tombol Unduh CSV (cadangan) untuk menyimpan nomor ini.",
+            jenis: "gagal"
+          };
+          render();
+          return Promise.resolve(false);
+        }
+        statusKartu[i] = { teks: "Mengirim…", jenis: "proses" };
+        render();
+        return fetch(URL_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ aksi: "simpanNomor", nama: m.nama, kelas: m.kelas, nomor: nomor, namaKontak: m.namaKontak || "" })
+        }).then(function (res) {
+          return res.json().catch(function () { return null; });
+        }).then(function (data) {
+          if (data && data.ok === true) {
+            terkirim[kunciMurid(m)] = { nomor: nomor, waktu: Date.now() };
+            simpanTerkirim();
+            isian[i] = nomor;
+            statusKartu[i] = { teks: "Tersimpan: " + nomor, jenis: "sukses" };
+            render();
+            return true;
+          }
+          statusKartu[i] = {
+            teks: "Server menolak kiriman" + (data && data.pesan ? ": " + data.pesan : "") + ". Coba lagi, atau simpan lewat Unduh CSV (cadangan).",
+            jenis: "gagal"
+          };
+          render();
+          return false;
+        }).catch(function () {
+          statusKartu[i] = {
+            teks: "Gagal mengirim (jaringan bermasalah). Coba lagi, atau simpan lewat Unduh CSV (cadangan).",
+            jenis: "gagal"
+          };
+          render();
+          return false;
+        });
+      }
+
+      function kirimSemua() {
+        if (sedangKirimSemua) return;
+        var antre = indeksTampil.filter(function (i) {
+          return (isian[i] || "").trim() !== "";
+        });
+        if (antre.length === 0) {
+          tampilStatusGlobal("Belum ada nomor yang terisi pada tampilan ini. Isi dulu nomor HP pada kartu murid.", "gagal");
+          return;
+        }
+        if (!URL_ENDPOINT) {
+          tampilStatusGlobal("Pengiriman ke spreadsheet belum aktif (URL_ENDPOINT masih kosong). Gunakan tombol Unduh CSV (cadangan) untuk menyimpan " + antre.length + " nomor yang terisi.", "gagal");
+          return;
+        }
+        sedangKirimSemua = true;
+        elTombolSemua.disabled = true;
+        var berhasil = 0;
+        var gagal = 0;
+        var rantai = Promise.resolve();
+        antre.forEach(function (i, urutan) {
+          rantai = rantai.then(function () {
+            tampilStatusGlobal("Mengirim " + (urutan + 1) + " dari " + antre.length + "…", "");
+            return kirimSatu(i).then(function (ok) {
+              if (ok) berhasil++; else gagal++;
+            });
+          });
+        });
+        rantai.then(function () {
+          sedangKirimSemua = false;
+          elTombolSemua.disabled = false;
+          perbaruiRingkasan();
+          if (gagal === 0) {
+            tampilStatusGlobal("Selesai: " + berhasil + " nomor berhasil terkirim.", "sukses");
+          } else {
+            tampilStatusGlobal("Selesai: " + berhasil + " berhasil, " + gagal + " gagal. Periksa pesan pada kartu yang gagal.", "gagal");
+          }
+        });
+      }
+
+      function unduhCsv() {
+        var baris = [["Nama", "Kelas", "Nomor"]];
+        DATA_MURID.forEach(function (m, i) {
+          var mentah = (isian[i] || "").trim();
+          if (!mentah) return;
+          var nomor = rapikanNomor(mentah);
+          baris.push([m.nama, m.kelas, nomorValid(nomor) ? nomor : mentah]);
+        });
+        if (baris.length === 1) {
+          tampilStatusGlobal("Belum ada nomor yang terisi, jadi CSV belum bisa dibuat. Isi dulu nomor HP pada kartu murid.", "gagal");
+          return;
+        }
+        var isiCsv = baris.map(function (r) {
+          return r.map(function (sel) {
+            return '"' + String(sel).replace(/"/g, '""') + '"';
+          }).join(",");
+        }).join("\r\n");
+        var blob = new Blob(["\ufeff" + isiCsv], { type: "text/csv;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "nomor-hp-murid.csv";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        tampilStatusGlobal("CSV terunduh berisi " + (baris.length - 1) + " nomor yang terisi.", "sukses");
+      }
+
+      // Isi pilihan kelas dari data (Semua Kelas + tiap kelas beserta jumlahnya).
+      (function isiPilihanKelas() {
+        var hitung = {};
+        DATA_MURID.forEach(function (m) { hitung[m.kelas] = (hitung[m.kelas] || 0) + 1; });
+        var daftarKelas = Object.keys(hitung).sort();
+        var html = '<option value="">Semua Kelas (' + DATA_MURID.length + ")</option>";
+        daftarKelas.forEach(function (k) {
+          html += '<option value="' + esc(k) + '">Kelas ' + esc(k) + " (" + hitung[k] + ")</option>";
+        });
+        elPilihKelas.innerHTML = html;
+      })();
+
+      if (!URL_ENDPOINT) {
+        document.getElementById("catatanEndpoint").className = "catatan-endpoint tampil";
+      }
+
+      elPilihKelas.addEventListener("change", render);
+      elCari.addEventListener("input", render);
+      elTombolSemua.addEventListener("click", kirimSemua);
+      elTombolCsv.addEventListener("click", unduhCsv);
+
+      elDaftar.addEventListener("input", function (e) {
+        var i = e.target.getAttribute("data-isian");
+        if (i !== null) {
+          isian[Number(i)] = e.target.value;
+          perbaruiRingkasan();
+        }
+      });
+      elDaftar.addEventListener("click", function (e) {
+        var i = e.target.getAttribute("data-kirim");
+        if (i !== null && !sedangKirimSemua) {
+          e.target.disabled = true;
+          kirimSatu(Number(i)).then(function () { render(); });
+        }
+      });
+      elDaftar.addEventListener("keydown", function (e) {
+        var i = e.target.getAttribute("data-isian");
+        if (i !== null && e.key === "Enter") {
+          e.preventDefault();
+          if (!sedangKirimSemua) kirimSatu(Number(i));
+        }
+      });
+
+      render();
+    </script>
+  </body>
+</html>
