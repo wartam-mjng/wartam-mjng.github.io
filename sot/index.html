@@ -217,6 +217,12 @@
     <button class="kedua" id="tombol-batal-edit" style="display:none;width:100%;margin-top:10px">Batal Edit</button>
     <button class="kedua" id="tombol-kunci-lagi" style="width:100%;margin-top:10px">Kunci Menu Input</button>
     <div class="pesan" id="pesan-simpan"></div>
+    <div style="border-top:1px solid #dfe7e2;margin-top:18px;padding-top:14px">
+      <label for="in-target">Target SOT per Murid (Rp)</label>
+      <div style="font-size:13.5px;color:#5b6f66;margin-bottom:8px">Target saat ini: <strong id="target-sekarang">-</strong>. Murid berstatus Lunas bila total pembayarannya mencapai target ini. Isi 0 untuk tanpa target.</div>
+      <input type="text" id="in-target" inputmode="numeric" placeholder="Contoh: 600.000">
+      <button class="utama" id="tombol-target" style="margin-top:10px">Simpan Target</button>
+    </div>
   </section>
 
   </div>
@@ -538,6 +544,9 @@ function gambar() {
   document.getElementById('r-sudah').textContent = sudah + ' / ' + DATA.murid.length;
   document.getElementById('r-belum').textContent = DATA.murid.length - sudah;
   document.getElementById('r-target').textContent = DATA.target > 0 ? rupiah(DATA.target) : 'Tanpa target';
+  document.getElementById('target-sekarang').textContent = DATA.target > 0 ? rupiah(DATA.target) : 'Tanpa target (0)';
+  const inTarget = document.getElementById('in-target');
+  if (document.activeElement !== inTarget) inTarget.value = DATA.target > 0 ? Number(DATA.target).toLocaleString('id-ID') : '';
   let persen, teksProgres;
   if (DATA.target > 0 && DATA.murid.length) {
     persen = Math.min(100, totalSemua / (DATA.target * DATA.murid.length) * 100);
@@ -648,6 +657,21 @@ function tampilPesan(teks, sukses) {
   el.className = 'pesan ' + (sukses ? 'sukses' : 'gagal');
   el.style.display = 'block';
 }
+
+document.getElementById('in-target').addEventListener('input', e => {
+  const angka = e.target.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+  e.target.value = angka ? Number(angka).toLocaleString('id-ID') : '';
+});
+document.getElementById('tombol-target').addEventListener('click', async () => {
+  const target = Number(document.getElementById('in-target').value.replace(/\D/g, ''));
+  const j = await kirim({ aksi: 'target', target: target });
+  if (j.ok) {
+    tampilPesan('Target SOT per murid disimpan: ' + (target > 0 ? rupiah(target) : 'tanpa target') + '.', true);
+    muatData();
+  } else if (String(j.pesan || '').includes('tidak dikenal')) {
+    tampilPesan('Gagal menyimpan target: server belum memakai Code.gs versi target. Deploy ulang Code.gs terbaru, lalu coba lagi.', false);
+  } else tampilPesan('Gagal menyimpan target: ' + (j.pesan || ''), false);
+});
 
 document.getElementById('in-jumlah').addEventListener('input', e => {
   const angka = e.target.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
