@@ -218,8 +218,10 @@
     <button class="kedua" id="tombol-kunci-lagi" style="width:100%;margin-top:10px">Kunci Menu Input</button>
     <div class="pesan" id="pesan-simpan"></div>
     <div style="border-top:1px solid #dfe7e2;margin-top:18px;padding-top:14px">
-      <label for="in-target">Kesanggupan SOT per Murid (Rp)</label>
-      <div style="font-size:13.5px;color:#5b6f66;margin-bottom:8px">Kesanggupan saat ini: <strong id="target-sekarang">-</strong>. Murid berstatus Lunas bila total pembayarannya mencapai kesanggupan ini. Isi 0 untuk tanpa kesanggupan.</div>
+      <label for="in-target-kelas">Kesanggupan untuk</label>
+      <select id="in-target-kelas"><option value="">Semua kelas (umum)</option></select>
+      <label for="in-target" style="margin-top:10px">Kesanggupan SOT per Murid (Rp)</label>
+      <div style="font-size:13.5px;color:#5b6f66;margin-bottom:8px">Kesanggupan saat ini: <strong id="target-sekarang">-</strong>. Murid berstatus Lunas bila total pembayarannya mencapai kesanggupan kelasnya. Isi 0 untuk tanpa kesanggupan.</div>
       <input type="text" id="in-target" inputmode="numeric" placeholder="Contoh: 600.000">
       <button class="utama" id="tombol-target" style="margin-top:10px">Simpan Kesanggupan</button>
     </div>
@@ -467,9 +469,14 @@ function totalPerMurid() {
   return peta;
 }
 
-function statusMurid(total) {
-  if (DATA.target > 0) {
-    if (total >= DATA.target) return 'lunas';
+function kesanggupanKelas(kelas) {
+  const tk = DATA.targetKelas || {};
+  return (kelas in tk) ? (Number(tk[kelas]) || 0) : (Number(DATA.target) || 0);
+}
+function statusMurid(total, kelas) {
+  const target = kesanggupanKelas(kelas);
+  if (target > 0) {
+    if (total >= target) return 'lunas';
     if (total > 0) return 'sebagian';
     return 'belum';
   }
@@ -488,6 +495,10 @@ function isiPilihanKelas() {
   const simpan = inK.value;
   inK.innerHTML = opsi;
   if (kelas.includes(simpan)) inK.value = simpan;
+  const tkSel = document.getElementById('in-target-kelas');
+  const tkSimpan = tkSel.value;
+  tkSel.innerHTML = '<option value="">Semua kelas (umum)</option>' + opsi;
+  tkSel.value = tkSimpan;
   ['f-kelas', 'b-kelas'].forEach(id => {
     const el = document.getElementById(id);
     const v = el.value;
@@ -511,7 +522,8 @@ function infoMuridTerpilih() {
   if (!nama) { el.textContent = ''; return; }
   const total = totalPerMurid()[nama + '|' + kelas] || 0;
   let teks = 'Sudah dibayar: ' + rupiah(total);
-  if (DATA.target > 0) teks += ' dari kesanggupan ' + rupiah(DATA.target) + ' — kekurangan ' + rupiah(Math.max(DATA.target - total, 0));
+  const kes = kesanggupanKelas(kelas);
+  if (kes > 0) teks += ' dari kesanggupan ' + rupiah(kes) + ' — kekurangan ' + rupiah(Math.max(kes - total, 0));
   el.textContent = teks;
 }
 
@@ -524,7 +536,7 @@ function pembayaranTerfilter() {
   const total = totalPerMurid();
   return DATA.pembayaran.filter(p => {
     if (fk && p.kelas !== fk) return false;
-    if (fs && statusMurid(total[p.nama + '|' + p.kelas] || 0) !== fs) return false;
+    if (fs && statusMurid(total[p.nama + '|' + p.kelas] || 0, p.kelas) !== fs) return false;
     if (cari && !(p.nama + ' ' + p.keterangan + ' ' + p.petugas).toLowerCase().includes(cari)) return false;
     if (dari && p.tanggal < dari) return false;
     if (sampai && p.tanggal > sampai) return false;
@@ -543,14 +555,14 @@ function gambar() {
   document.getElementById('r-transaksi').textContent = DATA.pembayaran.length;
   document.getElementById('r-sudah').textContent = sudah + ' / ' + DATA.murid.length;
   document.getElementById('r-belum').textContent = DATA.murid.length - sudah;
-  document.getElementById('r-target').textContent = DATA.target > 0 ? rupiah(DATA.target) : 'Tanpa kesanggupan';
-  document.getElementById('target-sekarang').textContent = DATA.target > 0 ? rupiah(DATA.target) : 'Tanpa kesanggupan (0)';
-  const inTarget = document.getElementById('in-target');
-  if (document.activeElement !== inTarget) inTarget.value = DATA.target > 0 ? Number(DATA.target).toLocaleString('id-ID') : '';
+  const daftarKelasTarget = Object.keys(DATA.targetKelas || {}).filter(k => Number(DATA.targetKelas[k]) > 0).sort((a, b) => a.localeCompare(b, 'id', { numeric: true }));
+  document.getElementById('r-target').textContent = daftarKelasTarget.length ? 'Per kelas' : (DATA.target > 0 ? rupiah(DATA.target) : 'Tanpa kesanggupan');
+  segarkanFormTarget();
   let persen, teksProgres;
-  if (DATA.target > 0 && DATA.murid.length) {
-    persen = Math.min(100, totalSemua / (DATA.target * DATA.murid.length) * 100);
-    teksProgres = 'Terkumpul ' + persen.toFixed(1).replace('.', ',') + '% dari kesanggupan keseluruhan ' + rupiah(DATA.target * DATA.murid.length) + '.';
+  const totalKesanggupan = DATA.murid.reduce((s, m) => s + kesanggupanKelas(m.kelas), 0);
+  if (totalKesanggupan > 0 && DATA.murid.length) {
+    persen = Math.min(100, totalSemua / totalKesanggupan * 100);
+    teksProgres = 'Terkumpul ' + persen.toFixed(1).replace('.', ',') + '% dari kesanggupan keseluruhan ' + rupiah(totalKesanggupan) + '.';
   } else {
     persen = DATA.murid.length ? sudah / DATA.murid.length * 100 : 0;
     teksProgres = sudah + ' dari ' + DATA.murid.length + ' murid sudah membayar (' + persen.toFixed(1).replace('.', ',') + '%).';
@@ -564,7 +576,7 @@ function gambar() {
   tbody.innerHTML = hasil.map(p =>
     '<tr><td>' + esc(p.tanggal) + '</td><td>' + esc(p.nama) + '</td><td>' + esc(p.kelas) + '</td>' +
     '<td class="angka">' + Number(p.jumlah).toLocaleString('id-ID') + '</td><td>' + esc(p.keterangan) + '</td>' +
-    '<td>' + lencana(statusMurid(total[p.nama + '|' + p.kelas] || 0)) + '</td><td>' + esc(p.petugas) + '</td>' +
+    '<td>' + lencana(statusMurid(total[p.nama + '|' + p.kelas] || 0, p.kelas)) + '</td><td>' + esc(p.petugas) + '</td>' +
     '<td>' + (inputTerbuka() ? '<button class="kecil" data-edit="' + esc(p.id) + '">Edit</button> <button class="kecil hapus" data-hapus="' + esc(p.id) + '">Hapus</button>' : '') + '</td></tr>'
   ).join('') || '<tr><td colspan="8">Tidak ada data yang cocok dengan filter.</td></tr>';
   const totalFilter = hasil.reduce((s, p) => s + Number(p.jumlah || 0), 0);
@@ -631,16 +643,17 @@ function gambar() {
   const bc = document.getElementById('b-cari').value.trim().toLowerCase();
   const belum = DATA.murid.filter(m => {
     const t = total[m.nama + '|' + m.kelas] || 0;
-    if (statusMurid(t) === 'lunas') return false;
+    if (statusMurid(t, m.kelas) === 'lunas') return false;
     if (bk && m.kelas !== bk) return false;
     if (bc && !m.nama.toLowerCase().includes(bc)) return false;
     return true;
   }).sort((a, b) => (a.kelas + a.nama).localeCompare(b.kelas + b.nama, 'id', { numeric: true }));
   document.querySelector('#tabel-belum tbody').innerHTML = belum.map(m => {
     const t = total[m.nama + '|' + m.kelas] || 0;
-    const kurang = DATA.target > 0 ? Math.max(DATA.target - t, 0) : 0;
+    const kes = kesanggupanKelas(m.kelas);
+    const kurang = kes > 0 ? Math.max(kes - t, 0) : 0;
     return '<tr><td>' + esc(m.nama) + '</td><td>' + esc(m.kelas) + '</td><td class="angka">' + t.toLocaleString('id-ID') +
-      '</td><td class="angka">' + (DATA.target > 0 ? kurang.toLocaleString('id-ID') : '-') + '</td><td>' + lencana(statusMurid(t)) + '</td></tr>';
+      '</td><td class="angka">' + (kes > 0 ? kurang.toLocaleString('id-ID') : '-') + '</td><td>' + lencana(statusMurid(t, m.kelas)) + '</td></tr>';
   }).join('') || '<tr><td colspan="5">Tidak ada murid belum lunas pada filter ini.</td></tr>';
 
   const terakhir = [...DATA.pembayaran].sort((a, b) => (b.tanggal + b.nama).localeCompare(a.tanggal + a.nama)).slice(0, 5);
@@ -662,14 +675,26 @@ document.getElementById('in-target').addEventListener('input', e => {
   const angka = e.target.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
   e.target.value = angka ? Number(angka).toLocaleString('id-ID') : '';
 });
+function segarkanFormTarget() {
+  const kelas = document.getElementById('in-target-kelas').value;
+  const nilai = kelas ? kesanggupanKelas(kelas) : (Number(DATA.target) || 0);
+  const daftar = Object.keys(DATA.targetKelas || {}).filter(k => Number(DATA.targetKelas[k]) > 0).sort((a, b) => a.localeCompare(b, 'id', { numeric: true }));
+  document.getElementById('target-sekarang').textContent =
+    (nilai > 0 ? rupiah(nilai) : 'Tanpa kesanggupan (0)') +
+    (daftar.length ? ' — per kelas: ' + daftar.map(k => k + ' ' + rupiah(DATA.targetKelas[k])).join(', ') : '');
+  const inTarget = document.getElementById('in-target');
+  if (document.activeElement !== inTarget) inTarget.value = nilai > 0 ? Number(nilai).toLocaleString('id-ID') : '';
+}
+document.getElementById('in-target-kelas').addEventListener('change', segarkanFormTarget);
 document.getElementById('tombol-target').addEventListener('click', async () => {
   const target = Number(document.getElementById('in-target').value.replace(/\D/g, ''));
-  const j = await kirim({ aksi: 'target', target: target });
+  const kelas = document.getElementById('in-target-kelas').value;
+  const j = await kirim(kelas ? { aksi: 'targetKelas', kelas: kelas, target: target } : { aksi: 'target', target: target });
   if (j.ok) {
-    tampilPesan('Kesanggupan SOT per murid disimpan: ' + (target > 0 ? rupiah(target) : 'tanpa kesanggupan') + '.', true);
+    tampilPesan('Kesanggupan ' + (kelas ? 'kelas ' + kelas : 'semua kelas') + ' disimpan: ' + (target > 0 ? rupiah(target) : 'tanpa kesanggupan') + '.', true);
     muatData();
   } else if (String(j.pesan || '').includes('tidak dikenal')) {
-    tampilPesan('Gagal menyimpan kesanggupan: server belum memakai Code.gs versi kesanggupan. Deploy ulang Code.gs terbaru, lalu coba lagi.', false);
+    tampilPesan('Gagal menyimpan kesanggupan: server belum memakai Code.gs versi kesanggupan per kelas. Deploy ulang Code.gs terbaru, lalu coba lagi.', false);
   } else tampilPesan('Gagal menyimpan kesanggupan: ' + (j.pesan || ''), false);
 });
 
@@ -753,7 +778,7 @@ document.getElementById('tombol-csv').addEventListener('click', () => {
   const total = totalPerMurid();
   const baris = [['Tanggal', 'Nama', 'Kelas', 'Jumlah', 'Keterangan', 'Status Murid', 'Petugas']];
   hasil.forEach(p => baris.push([p.tanggal, p.nama, p.kelas, p.jumlah, p.keterangan,
-    { lunas: 'Lunas', sebagian: 'Sebagian', belum: 'Belum bayar' }[statusMurid(total[p.nama + '|' + p.kelas] || 0)], p.petugas]));
+    { lunas: 'Lunas', sebagian: 'Sebagian', belum: 'Belum bayar' }[statusMurid(total[p.nama + '|' + p.kelas] || 0, p.kelas)], p.petugas]));
   const csv = baris.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(';')).join('\n');
   const a = document.createElement('a');
   a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
