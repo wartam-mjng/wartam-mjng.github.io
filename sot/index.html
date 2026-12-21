@@ -218,10 +218,10 @@
     <button class="kedua" id="tombol-kunci-lagi" style="width:100%;margin-top:10px">Kunci Menu Input</button>
     <div class="pesan" id="pesan-simpan"></div>
     <div style="border-top:1px solid #dfe7e2;margin-top:18px;padding-top:14px">
-      <label for="in-target">Target SOT per Murid (Rp)</label>
-      <div style="font-size:13.5px;color:#5b6f66;margin-bottom:8px">Target saat ini: <strong id="target-sekarang">-</strong>. Murid berstatus Lunas bila total pembayarannya mencapai target ini. Isi 0 untuk tanpa target.</div>
+      <label for="in-target">Kesanggupan SOT per Murid (Rp)</label>
+      <div style="font-size:13.5px;color:#5b6f66;margin-bottom:8px">Kesanggupan saat ini: <strong id="target-sekarang">-</strong>. Murid berstatus Lunas bila total pembayarannya mencapai kesanggupan ini. Isi 0 untuk tanpa kesanggupan.</div>
       <input type="text" id="in-target" inputmode="numeric" placeholder="Contoh: 600.000">
-      <button class="utama" id="tombol-target" style="margin-top:10px">Simpan Target</button>
+      <button class="utama" id="tombol-target" style="margin-top:10px">Simpan Kesanggupan</button>
     </div>
   </section>
 
@@ -241,7 +241,7 @@
       <div class="kotak"><div class="judul">Transaksi</div><div class="nilai" id="r-transaksi">0</div></div>
       <div class="kotak"><div class="judul">Murid Sudah Bayar</div><div class="nilai" id="r-sudah">0</div></div>
       <div class="kotak merah"><div class="judul">Murid Belum Bayar</div><div class="nilai" id="r-belum">0</div></div>
-      <div class="kotak"><div class="judul">Target per Murid</div><div class="nilai" id="r-target">-</div></div>
+      <div class="kotak"><div class="judul">Kesanggupan per Murid</div><div class="nilai" id="r-target">-</div></div>
     </div>
     <div class="progres"><div class="jalur"><div class="isi" id="r-progres-isi"></div></div><div class="teks" id="r-progres-teks"></div></div>
   </section>
@@ -511,7 +511,7 @@ function infoMuridTerpilih() {
   if (!nama) { el.textContent = ''; return; }
   const total = totalPerMurid()[nama + '|' + kelas] || 0;
   let teks = 'Sudah dibayar: ' + rupiah(total);
-  if (DATA.target > 0) teks += ' dari target ' + rupiah(DATA.target) + ' — kekurangan ' + rupiah(Math.max(DATA.target - total, 0));
+  if (DATA.target > 0) teks += ' dari kesanggupan ' + rupiah(DATA.target) + ' — kekurangan ' + rupiah(Math.max(DATA.target - total, 0));
   el.textContent = teks;
 }
 
@@ -543,14 +543,14 @@ function gambar() {
   document.getElementById('r-transaksi').textContent = DATA.pembayaran.length;
   document.getElementById('r-sudah').textContent = sudah + ' / ' + DATA.murid.length;
   document.getElementById('r-belum').textContent = DATA.murid.length - sudah;
-  document.getElementById('r-target').textContent = DATA.target > 0 ? rupiah(DATA.target) : 'Tanpa target';
-  document.getElementById('target-sekarang').textContent = DATA.target > 0 ? rupiah(DATA.target) : 'Tanpa target (0)';
+  document.getElementById('r-target').textContent = DATA.target > 0 ? rupiah(DATA.target) : 'Tanpa kesanggupan';
+  document.getElementById('target-sekarang').textContent = DATA.target > 0 ? rupiah(DATA.target) : 'Tanpa kesanggupan (0)';
   const inTarget = document.getElementById('in-target');
   if (document.activeElement !== inTarget) inTarget.value = DATA.target > 0 ? Number(DATA.target).toLocaleString('id-ID') : '';
   let persen, teksProgres;
   if (DATA.target > 0 && DATA.murid.length) {
     persen = Math.min(100, totalSemua / (DATA.target * DATA.murid.length) * 100);
-    teksProgres = 'Terkumpul ' + persen.toFixed(1).replace('.', ',') + '% dari target keseluruhan ' + rupiah(DATA.target * DATA.murid.length) + '.';
+    teksProgres = 'Terkumpul ' + persen.toFixed(1).replace('.', ',') + '% dari kesanggupan keseluruhan ' + rupiah(DATA.target * DATA.murid.length) + '.';
   } else {
     persen = DATA.murid.length ? sudah / DATA.murid.length * 100 : 0;
     teksProgres = sudah + ' dari ' + DATA.murid.length + ' murid sudah membayar (' + persen.toFixed(1).replace('.', ',') + '%).';
@@ -666,11 +666,11 @@ document.getElementById('tombol-target').addEventListener('click', async () => {
   const target = Number(document.getElementById('in-target').value.replace(/\D/g, ''));
   const j = await kirim({ aksi: 'target', target: target });
   if (j.ok) {
-    tampilPesan('Target SOT per murid disimpan: ' + (target > 0 ? rupiah(target) : 'tanpa target') + '.', true);
+    tampilPesan('Kesanggupan SOT per murid disimpan: ' + (target > 0 ? rupiah(target) : 'tanpa kesanggupan') + '.', true);
     muatData();
   } else if (String(j.pesan || '').includes('tidak dikenal')) {
-    tampilPesan('Gagal menyimpan target: server belum memakai Code.gs versi target. Deploy ulang Code.gs terbaru, lalu coba lagi.', false);
-  } else tampilPesan('Gagal menyimpan target: ' + (j.pesan || ''), false);
+    tampilPesan('Gagal menyimpan kesanggupan: server belum memakai Code.gs versi kesanggupan. Deploy ulang Code.gs terbaru, lalu coba lagi.', false);
+  } else tampilPesan('Gagal menyimpan kesanggupan: ' + (j.pesan || ''), false);
 });
 
 document.getElementById('in-jumlah').addEventListener('input', e => {
