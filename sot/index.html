@@ -441,8 +441,12 @@ async function kirim(isi) {
     if (isi.aksi === 'hapus') DATA.pembayaran = DATA.pembayaran.filter(p => p.id !== isi.id);
     return { ok: true };
   }
-  const r = await fetch(WEBAPP_URL, { method: 'POST', body: JSON.stringify({ ...isi, pin: sandiPetugas }) });
-  return r.json();
+  try {
+    const r = await fetch(WEBAPP_URL, { method: 'POST', body: JSON.stringify({ ...isi, pin: sandiPetugas }) });
+    return await r.json();
+  } catch (e) {
+    return { ok: false, pesan: 'koneksi ke server gagal (' + e.message + ')' };
+  }
 }
 
 function daftarKelas() {
@@ -623,7 +627,7 @@ document.getElementById('tombol-simpan').addEventListener('click', async () => {
     kelas: document.getElementById('in-kelas').value,
     nama: document.getElementById('in-nama').value,
     tanggal: document.getElementById('in-tanggal').value,
-    jumlah: Number(document.getElementById('in-jumlah').value),
+    jumlah: Number(document.getElementById('in-jumlah').value.replace(/\D/g, '')),
     keterangan: document.getElementById('in-keterangan').value.trim(),
     petugas: document.getElementById('in-petugas').value.trim()
   };
