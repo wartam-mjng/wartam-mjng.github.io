@@ -147,6 +147,7 @@
   <button data-halaman="data" class="tombol-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 12h16M4 19h16"/></svg>Data Pembayaran</button>
   <button data-halaman="rekap" class="tombol-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Rekap per Kelas</button>
   <button data-halaman="belum" class="tombol-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Belum Lunas</button>
+  <button data-halaman="rencana" class="tombol-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 6.5c-.8-1.2-2.6-2-5-2-3 0-5 1.6-5 3.7 0 5 10 2.6 10 7.1 0 2.1-2 3.7-5 3.7-2.4 0-4.2-.8-5-2"/></svg>Rencana Anggaran</button>
   <div class="kaki-samping">Pembayaran uang SOT murid SMPN 4 Majenang</div>
 </aside>
 <div id="tirai"></div>
@@ -225,6 +226,27 @@
       <input type="text" id="in-target" inputmode="numeric" placeholder="Contoh: 600.000">
       <button class="utama" id="tombol-target" style="margin-top:10px">Simpan Kesanggupan</button>
     </div>
+    <div style="border-top:1px solid #dfe7e2;margin-top:18px;padding-top:14px">
+      <label for="in-rencana-jenjang">Program Rencana Anggaran</label>
+      <div class="baris3">
+        <div><label for="in-rencana-jenjang">Jenjang</label><select id="in-rencana-jenjang"><option value="7">Kelas 7</option><option value="8">Kelas 8</option><option value="9">Kelas 9</option></select></div>
+        <div><label for="in-rencana-program">Nama Program</label><input type="text" id="in-rencana-program" placeholder="Contoh: Pembuatan Taman"></div>
+        <div><label for="in-rencana-biaya">Biaya (Rp)</label><input type="text" id="in-rencana-biaya" inputmode="numeric" placeholder="Contoh: 30.000.000"></div>
+      </div>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="in-rencana-prioritas" style="width:auto"> Prioritas (didahulukan pembayarannya)</label>
+      <input type="text" id="in-rencana-catatan" placeholder="Catatan (boleh kosong)" style="margin-top:8px">
+      <button class="utama" id="tombol-rencana" style="margin-top:10px">Simpan Program</button>
+    </div>
+    <div style="border-top:1px solid #dfe7e2;margin-top:18px;padding-top:14px">
+      <label for="in-rea-program">Catat Realisasi Pengeluaran</label>
+      <div class="baris3">
+        <div><label for="in-rea-tanggal">Tanggal</label><input type="date" id="in-rea-tanggal"></div>
+        <div><label for="in-rea-program">Program</label><select id="in-rea-program"></select></div>
+        <div><label for="in-rea-jumlah">Jumlah (Rp)</label><input type="text" id="in-rea-jumlah" inputmode="numeric" placeholder="Contoh: 5.000.000"></div>
+      </div>
+      <input type="text" id="in-rea-keterangan" placeholder="Keterangan (boleh kosong)" style="margin-top:8px">
+      <button class="utama" id="tombol-realisasi" style="margin-top:10px">Simpan Realisasi</button>
+    </div>
   </section>
 
   </div>
@@ -234,6 +256,7 @@
     <button data-halaman="data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 12h16M4 19h16"/></svg>Data Pembayaran<span>Lihat &amp; saring transaksi</span></button>
     <button data-halaman="rekap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Rekap per Kelas<span>Total tiap kelas</span></button>
     <button data-halaman="belum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Belum Lunas<span>Daftar kekurangan murid</span></button>
+    <button data-halaman="rencana"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 6.5c-.8-1.2-2.6-2-5-2-3 0-5 1.6-5 3.7 0 5 10 2.6 10 7.1 0 2.1-2 3.7-5 3.7-2.4 0-4.2-.8-5-2"/></svg>Rencana Anggaran<span>Program, biaya &amp; realisasi</span></button>
   </div>
 
   <section class="kartu">
@@ -312,6 +335,17 @@
   </section>
 
   </div>
+  <div class="halaman" id="halaman-rencana">
+  <section class="kartu">
+    <h2>Rencana Anggaran</h2>
+    <div id="isi-rencana"></div>
+  </section>
+  <section class="kartu">
+    <h2>Realisasi Pengeluaran</h2>
+    <div id="isi-realisasi"></div>
+  </section>
+  </div>
+
   <div class="halaman" id="halaman-belum">
   <section class="kartu">
     <h2>Murid Belum Lunas</h2>
@@ -327,7 +361,7 @@
     </div>
     <div class="gulir" style="margin-top:12px">
       <table id="tabel-belum">
-        <thead><tr><th>Nama</th><th>Kelas</th><th class="angka">Sudah Dibayar (Rp)</th><th class="angka">Kekurangan (Rp)</th><th>Status</th></tr></thead>
+        <thead><tr><th>Nama</th><th>Kelas</th><th class="angka">Sudah Dibayar (Rp)</th><th class="angka">Kekurangan (Rp)</th><th class="angka">Kekurangan Prioritas (Rp)</th><th>Status</th></tr></thead>
         <tbody></tbody>
       </table>
     </div>
@@ -544,6 +578,59 @@ function pembayaranTerfilter() {
   }).sort((a, b) => (a.tanggal + a.nama).localeCompare(b.tanggal + b.nama));
 }
 
+function jenjangKelas(kelas) { return String(kelas || '').charAt(0); }
+function prioritasPerMurid(jenjang) {
+  const totalP = (DATA.rencana || []).filter(r => r.jenjang === jenjang && r.prioritas).reduce((s, r) => s + r.biaya, 0);
+  const n = DATA.murid.filter(m => jenjangKelas(m.kelas) === jenjang).length;
+  return n ? totalP / n : 0;
+}
+function gambarRencana() {
+  const total = totalPerMurid();
+  const wadah = document.getElementById('isi-rencana');
+  const rencana = DATA.rencana || [];
+  if (!rencana.length) { wadah.innerHTML = '<p>Data rencana belum tersedia. Deploy Code.gs versi rencana anggaran, lalu muat ulang.</p>'; }
+  else {
+    wadah.innerHTML = ['7', '8', '9'].map(j => {
+      const prog = rencana.filter(r => r.jenjang === j);
+      if (!prog.length) return '';
+      const muridJ = DATA.murid.filter(m => jenjangKelas(m.kelas) === j);
+      const terkumpul = muridJ.reduce((s, m) => s + (total[m.nama + '|' + m.kelas] || 0), 0);
+      const kebutuhan = prog.reduce((s, r) => s + r.biaya, 0);
+      const perMurid = muridJ.length ? kebutuhan / muridJ.length : 0;
+      const rea = (DATA.realisasi || []).filter(r => r.jenjang === j);
+      const baris = prog.map(r => {
+        const terpakai = rea.filter(x => x.program === r.program).reduce((s, x) => s + x.jumlah, 0);
+        return '<tr><td>' + esc(r.program) + (r.prioritas ? ' <span class="lencana sebagian">Prioritas</span>' : '') +
+          (r.catatan ? '<br><small>' + esc(r.catatan) + '</small>' : '') + '</td><td class="angka">' + r.biaya.toLocaleString('id-ID') +
+          '</td><td class="angka">' + terpakai.toLocaleString('id-ID') + '</td><td class="angka">' + (r.biaya - terpakai).toLocaleString('id-ID') + '</td></tr>';
+      }).join('');
+      let prioritasTeks = '';
+      const pp = prioritasPerMurid(j);
+      if (pp > 0) {
+        const totalP = prog.filter(r => r.prioritas).reduce((s, r) => s + r.biaya, 0);
+        const terkumpulP = muridJ.reduce((s, m) => s + Math.min(total[m.nama + '|' + m.kelas] || 0, pp), 0);
+        const lunasP = muridJ.filter(m => (total[m.nama + '|' + m.kelas] || 0) >= pp).length;
+        prioritasTeks = '<p><strong>Komponen prioritas:</strong> ' + rupiah(totalP) + ' (' + rupiah(Math.round(pp)) + ' per murid) — terkumpul ' +
+          rupiah(Math.round(terkumpulP)) + ' (' + (totalP ? (terkumpulP / totalP * 100).toFixed(1).replace('.', ',') : '0') + '%), ' + lunasP + ' dari ' + muridJ.length + ' murid sudah lunas prioritas.</p>';
+      }
+      return '<h3>Kelas ' + j + '</h3><p>Kebutuhan ' + rupiah(kebutuhan) + ' (' + rupiah(Math.round(perMurid)) + ' per murid, ' + muridJ.length +
+        ' murid) — terkumpul ' + rupiah(terkumpul) + ' (' + (kebutuhan ? (terkumpul / kebutuhan * 100).toFixed(1).replace('.', ',') : '0') + '%).</p>' + prioritasTeks +
+        '<table><thead><tr><th>Program</th><th>Biaya (Rp)</th><th>Realisasi (Rp)</th><th>Sisa (Rp)</th></tr></thead><tbody>' + baris + '</tbody></table>';
+    }).join('');
+  }
+  const rea = [...(DATA.realisasi || [])].sort((a, b) => (b.tanggal + b.program).localeCompare(a.tanggal + a.program));
+  document.getElementById('isi-realisasi').innerHTML = rea.length
+    ? '<table><thead><tr><th>Tanggal</th><th>Program</th><th>Jumlah (Rp)</th><th>Keterangan</th><th></th></tr></thead><tbody>' +
+      rea.map(r => '<tr><td>' + esc(r.tanggal) + '</td><td>Kelas ' + esc(r.jenjang) + ' — ' + esc(r.program) + '</td><td class="angka">' +
+        r.jumlah.toLocaleString('id-ID') + '</td><td>' + esc(r.keterangan) + '</td><td>' +
+        (inputTerbuka() ? '<button class="kecil hapus" data-hapus-rea="' + esc(r.id) + '">Hapus</button>' : '') + '</td></tr>').join('') + '</tbody></table>'
+    : '<p>Belum ada realisasi pengeluaran tercatat.</p>';
+  const sel = document.getElementById('in-rea-program');
+  const simpan = sel.value;
+  sel.innerHTML = rencana.map(r => '<option value="' + esc(r.jenjang + '|' + r.program) + '">Kelas ' + esc(r.jenjang) + ' — ' + esc(r.program) + '</option>').join('');
+  if (simpan) sel.value = simpan;
+}
+
 function gambar() {
   document.getElementById('nama-sekolah').textContent = DATA.sekolah || 'SMPN 4 Majenang';
   isiPilihanKelas();
@@ -652,11 +739,15 @@ function gambar() {
     const t = total[m.nama + '|' + m.kelas] || 0;
     const kes = kesanggupanKelas(m.kelas);
     const kurang = kes > 0 ? Math.max(kes - t, 0) : 0;
+    const pp = prioritasPerMurid(jenjangKelas(m.kelas));
+    const kurangP = pp > 0 ? Math.max(Math.round(pp) - t, 0) : 0;
     return '<tr><td>' + esc(m.nama) + '</td><td>' + esc(m.kelas) + '</td><td class="angka">' + t.toLocaleString('id-ID') +
-      '</td><td class="angka">' + (kes > 0 ? kurang.toLocaleString('id-ID') : '-') + '</td><td>' + lencana(statusMurid(t, m.kelas)) + '</td></tr>';
+      '</td><td class="angka">' + (kes > 0 ? kurang.toLocaleString('id-ID') : '-') + '</td><td class="angka">' +
+      (pp > 0 ? (kurangP > 0 ? kurangP.toLocaleString('id-ID') : 'Lunas') : '-') + '</td><td>' + lencana(statusMurid(t, m.kelas)) + '</td></tr>';
   }).join('') || '<tr><td colspan="5">Tidak ada murid belum lunas pada filter ini.</td></tr>';
 
   const terakhir = [...DATA.pembayaran].sort((a, b) => (b.tanggal + b.nama).localeCompare(a.tanggal + a.nama)).slice(0, 5);
+  gambarRencana();
   document.querySelector('#tabel-terakhir tbody').innerHTML = terakhir.map(p =>
     '<tr><td>' + esc(p.tanggal) + '</td><td>' + esc(p.nama) + '</td><td>' + esc(p.kelas) + '</td>' +
     '<td class="angka">' + Number(p.jumlah).toLocaleString('id-ID') + '</td><td>' + esc(p.keterangan) + '</td></tr>'
@@ -696,6 +787,39 @@ document.getElementById('tombol-target').addEventListener('click', async () => {
   } else if (String(j.pesan || '').includes('tidak dikenal')) {
     tampilPesan('Gagal menyimpan kesanggupan: server belum memakai Code.gs versi kesanggupan per kelas. Deploy ulang Code.gs terbaru, lalu coba lagi.', false);
   } else tampilPesan('Gagal menyimpan kesanggupan: ' + (j.pesan || ''), false);
+});
+
+['in-rencana-biaya', 'in-rea-jumlah'].forEach(id => {
+  document.getElementById(id).addEventListener('input', e => {
+    const angka = e.target.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+    e.target.value = angka ? Number(angka).toLocaleString('id-ID') : '';
+  });
+});
+document.getElementById('tombol-rencana').addEventListener('click', async () => {
+  const program = document.getElementById('in-rencana-program').value.trim();
+  const biaya = Number(document.getElementById('in-rencana-biaya').value.replace(/\D/g, ''));
+  if (!program || !(biaya >= 0)) { tampilPesan('Nama program dan biaya wajib diisi.', false); return; }
+  const j = await kirim({ aksi: 'rencanaSimpan', jenjang: document.getElementById('in-rencana-jenjang').value, program: program,
+    biaya: biaya, prioritas: document.getElementById('in-rencana-prioritas').checked, catatan: document.getElementById('in-rencana-catatan').value.trim() });
+  if (j.ok) { tampilPesan('Program "' + program + '" disimpan.', true); document.getElementById('in-rencana-program').value = ''; document.getElementById('in-rencana-biaya').value = ''; muatData(); }
+  else tampilPesan('Gagal menyimpan program: ' + (j.pesan || ''), false);
+});
+document.getElementById('tombol-realisasi').addEventListener('click', async () => {
+  const pilihan = document.getElementById('in-rea-program').value.split('|');
+  const jumlah = Number(document.getElementById('in-rea-jumlah').value.replace(/\D/g, ''));
+  const tanggal = document.getElementById('in-rea-tanggal').value;
+  if (pilihan.length < 2 || !(jumlah > 0) || !tanggal) { tampilPesan('Tanggal, program, dan jumlah realisasi wajib diisi.', false); return; }
+  const j = await kirim({ aksi: 'realisasiTambah', jenjang: pilihan[0], program: pilihan[1], jumlah: jumlah, tanggal: tanggal,
+    keterangan: document.getElementById('in-rea-keterangan').value.trim(), petugas: petugasDariForm() });
+  if (j.ok) { tampilPesan('Realisasi ' + rupiah(jumlah) + ' untuk "' + pilihan[1] + '" disimpan.', true); document.getElementById('in-rea-jumlah').value = ''; muatData(); }
+  else tampilPesan('Gagal menyimpan realisasi: ' + (j.pesan || ''), false);
+});
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-hapus-rea]');
+  if (!b) return;
+  if (!confirm('Hapus realisasi ini?')) return;
+  const j = await kirim({ aksi: 'realisasiHapus', id: b.dataset.hapusRea });
+  if (j.ok) muatData(); else tampilPesan('Gagal menghapus realisasi: ' + (j.pesan || ''), false);
 });
 
 document.getElementById('in-jumlah').addEventListener('input', e => {
