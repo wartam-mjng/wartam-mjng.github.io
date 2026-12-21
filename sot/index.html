@@ -199,7 +199,7 @@
           <option value="manual">Sumbangan ke ... (isi sendiri)</option>
         </select>
         <div id="bungkus-keterangan-manual" style="display:none;margin-top:8px">
-          <input type="number" id="in-keterangan-nomor" placeholder="Sumbangan ke berapa? Contoh: 3" min="1">
+          <input type="text" id="in-keterangan-nomor" placeholder="Sumbangan ke berapa? Contoh: 3 — atau tulis keterangan lain">
         </div>
       </div>
     </div>
@@ -212,7 +212,9 @@
       <input type="text" id="in-petugas-manual" placeholder="Nama petugas penerima">
     </div>
     <div id="info-murid" style="font-size:13.5px;color:#5b6f66;margin-top:10px"></div>
+    <div id="info-edit" style="display:none;font-size:13.5px;color:#8a5a00;background:#fff6e0;border:1px solid #ecd9a0;border-radius:8px;padding:8px 10px;margin-top:10px"></div>
     <button class="utama" id="tombol-simpan">Simpan Pembayaran</button>
+    <button class="kedua" id="tombol-batal-edit" style="display:none;width:100%;margin-top:10px">Batal Edit</button>
     <button class="kedua" id="tombol-kunci-lagi" style="width:100%;margin-top:10px">Kunci Menu Input</button>
     <div class="pesan" id="pesan-simpan"></div>
   </section>
@@ -554,11 +556,48 @@ function gambar() {
     '<tr><td>' + esc(p.tanggal) + '</td><td>' + esc(p.nama) + '</td><td>' + esc(p.kelas) + '</td>' +
     '<td class="angka">' + Number(p.jumlah).toLocaleString('id-ID') + '</td><td>' + esc(p.keterangan) + '</td>' +
     '<td>' + lencana(statusMurid(total[p.nama + '|' + p.kelas] || 0)) + '</td><td>' + esc(p.petugas) + '</td>' +
-    '<td>' + (inputTerbuka() ? '<button class="kecil hapus" data-hapus="' + esc(p.id) + '">Hapus</button>' : '') + '</td></tr>'
+    '<td>' + (inputTerbuka() ? '<button class="kecil" data-edit="' + esc(p.id) + '">Edit</button> <button class="kecil hapus" data-hapus="' + esc(p.id) + '">Hapus</button>' : '') + '</td></tr>'
   ).join('') || '<tr><td colspan="8">Tidak ada data yang cocok dengan filter.</td></tr>';
   const totalFilter = hasil.reduce((s, p) => s + Number(p.jumlah || 0), 0);
   document.getElementById('info-filter').textContent =
     'Menampilkan ' + hasil.length + ' dari ' + DATA.pembayaran.length + ' transaksi — total hasil filter ' + rupiah(totalFilter) + '.';
+
+  document.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => {
+    const p = DATA.pembayaran.find(x => x.id === b.dataset.edit);
+    if (!p) return;
+    idEdit = p.id;
+    document.getElementById('in-kelas').value = p.kelas;
+    isiPilihanNama();
+    document.getElementById('in-nama').value = p.nama;
+    document.getElementById('in-tanggal').value = p.tanggal;
+    document.getElementById('in-jumlah').value = Number(p.jumlah).toLocaleString('id-ID');
+    const ket = String(p.keterangan || '');
+    const cocok = ket.match(/^Sumbangan ke (\d+)$/);
+    if (ket === 'Sumbangan ke 1' || ket === 'Sumbangan ke 2') {
+      document.getElementById('in-keterangan-pilihan').value = ket;
+      document.getElementById('bungkus-keterangan-manual').style.display = 'none';
+    } else {
+      document.getElementById('in-keterangan-pilihan').value = 'manual';
+      document.getElementById('bungkus-keterangan-manual').style.display = 'block';
+      document.getElementById('in-keterangan-nomor').value = cocok ? cocok[1] : ket;
+    }
+    if (p.petugas === 'Nanda Sylvia Maharani Nawang Wulan') {
+      document.getElementById('in-petugas-pilihan').value = p.petugas;
+      document.getElementById('bungkus-petugas-manual').style.display = 'none';
+    } else {
+      document.getElementById('in-petugas-pilihan').value = 'lainnya';
+      document.getElementById('bungkus-petugas-manual').style.display = 'block';
+      document.getElementById('in-petugas-manual').value = p.petugas || '';
+    }
+    infoMuridTerpilih();
+    document.getElementById('tombol-simpan').textContent = 'Simpan Perubahan';
+    document.getElementById('tombol-batal-edit').style.display = 'block';
+    const info = document.getElementById('info-edit');
+    info.textContent = 'Mengedit transaksi: ' + p.nama + ' (' + p.kelas + '), ' + rupiah(p.jumlah) + ', ' + p.tanggal + '. Ubah seperlunya lalu klik Simpan Perubahan.';
+    info.style.display = 'block';
+    tampilHalaman('input');
+    window.scrollTo(0, 0);
+  }));
 
   document.querySelectorAll('[data-hapus]').forEach(b => b.addEventListener('click', async () => {
     if (!confirm('Hapus transaksi ini? Data di Google Sheet ikut terhapus.')) return;
@@ -621,6 +660,28 @@ document.getElementById('in-petugas-pilihan').addEventListener('change', e => {
   document.getElementById('bungkus-petugas-manual').style.display = e.target.value === 'lainnya' ? 'block' : 'none';
 });
 
+let idEdit = null;
+function keteranganDariForm() {
+  const p = document.getElementById('in-keterangan-pilihan').value;
+  if (p !== 'manual') return p;
+  const v = document.getElementById('in-keterangan-nomor').value.trim();
+  return /^\d+$/.test(v) ? 'Sumbangan ke ' + v : v;
+}
+function petugasDariForm() {
+  const p = document.getElementById('in-petugas-pilihan').value;
+  return p === 'lainnya' ? document.getElementById('in-petugas-manual').value.trim() : p;
+}
+function selesaiEdit() {
+  idEdit = null;
+  document.getElementById('tombol-simpan').textContent = 'Simpan Pembayaran';
+  document.getElementById('tombol-batal-edit').style.display = 'none';
+  document.getElementById('info-edit').style.display = 'none';
+}
+document.getElementById('tombol-batal-edit').addEventListener('click', () => {
+  selesaiEdit();
+  document.getElementById('in-jumlah').value = '';
+  tampilPesan('Edit dibatalkan.', true);
+});
 document.getElementById('tombol-simpan').addEventListener('click', async () => {
   const isi = {
     aksi: 'tambah',
@@ -628,19 +689,28 @@ document.getElementById('tombol-simpan').addEventListener('click', async () => {
     nama: document.getElementById('in-nama').value,
     tanggal: document.getElementById('in-tanggal').value,
     jumlah: Number(document.getElementById('in-jumlah').value.replace(/\D/g, '')),
-    keterangan: document.getElementById('in-keterangan').value.trim(),
-    petugas: document.getElementById('in-petugas').value.trim()
+    keterangan: keteranganDariForm(),
+    petugas: petugasDariForm()
   };
   if (!isi.nama || !isi.tanggal || !(isi.jumlah > 0)) {
     tampilPesan('Lengkapi nama murid, tanggal, dan jumlah pembayaran.', false); return;
   }
+  if (!isi.petugas) {
+    tampilPesan('Isi nama petugas penerima.', false); return;
+  }
   const j = await kirim(isi);
-  if (j.ok) {
+  if (!j.ok) { tampilPesan('Gagal menyimpan: ' + (j.pesan || ''), false); return; }
+  if (idEdit) {
+    const lama = idEdit;
+    const h = await kirim({ aksi: 'hapus', id: lama });
+    if (h.ok) tampilPesan('Perubahan pembayaran ' + isi.nama + ' sebesar ' + rupiah(isi.jumlah) + ' tersimpan.', true);
+    else tampilPesan('Data baru tersimpan, tetapi data lama gagal dihapus — hapus manual di menu Data agar tidak ganda.', false);
+    selesaiEdit();
+  } else {
     tampilPesan('Pembayaran ' + isi.nama + ' sebesar ' + rupiah(isi.jumlah) + ' tersimpan.', true);
-    document.getElementById('in-jumlah').value = '';
-    document.getElementById('in-keterangan').value = '';
-    muatData();
-  } else tampilPesan('Gagal menyimpan: ' + (j.pesan || ''), false);
+  }
+  document.getElementById('in-jumlah').value = '';
+  muatData();
 });
 
 ['f-kelas', 'f-status', 'f-cari', 'f-dari', 'f-sampai', 'b-kelas', 'b-cari'].forEach(id => {
