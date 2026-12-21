@@ -579,9 +579,13 @@ function pembayaranTerfilter() {
 }
 
 function jenjangKelas(kelas) { return String(kelas || '').charAt(0); }
+function basisJenjang(jenjang) {
+  const b = (DATA.basisMurid || {})[jenjang];
+  return b > 0 ? b : DATA.murid.filter(m => jenjangKelas(m.kelas) === jenjang).length;
+}
 function prioritasPerMurid(jenjang) {
   const totalP = (DATA.rencana || []).filter(r => r.jenjang === jenjang && r.prioritas).reduce((s, r) => s + r.biaya, 0);
-  const n = DATA.murid.filter(m => jenjangKelas(m.kelas) === jenjang).length;
+  const n = basisJenjang(jenjang);
   return n ? totalP / n : 0;
 }
 function gambarRencana() {
@@ -596,7 +600,8 @@ function gambarRencana() {
       const muridJ = DATA.murid.filter(m => jenjangKelas(m.kelas) === j);
       const terkumpul = muridJ.reduce((s, m) => s + (total[m.nama + '|' + m.kelas] || 0), 0);
       const kebutuhan = prog.reduce((s, r) => s + r.biaya, 0);
-      const perMurid = muridJ.length ? kebutuhan / muridJ.length : 0;
+      const basis = basisJenjang(j);
+      const perMurid = basis ? kebutuhan / basis : 0;
       const rea = (DATA.realisasi || []).filter(r => r.jenjang === j);
       const baris = prog.map(r => {
         const terpakai = rea.filter(x => x.program === r.program).reduce((s, x) => s + x.jumlah, 0);
@@ -613,8 +618,8 @@ function gambarRencana() {
         prioritasTeks = '<p><strong>Komponen prioritas:</strong> ' + rupiah(totalP) + ' (' + rupiah(Math.round(pp)) + ' per murid) — terkumpul ' +
           rupiah(Math.round(terkumpulP)) + ' (' + (totalP ? (terkumpulP / totalP * 100).toFixed(1).replace('.', ',') : '0') + '%), ' + lunasP + ' dari ' + muridJ.length + ' murid sudah lunas prioritas.</p>';
       }
-      return '<h3>Kelas ' + j + '</h3><p>Kebutuhan ' + rupiah(kebutuhan) + ' (' + rupiah(Math.round(perMurid)) + ' per murid, ' + muridJ.length +
-        ' murid) — terkumpul ' + rupiah(terkumpul) + ' (' + (kebutuhan ? (terkumpul / kebutuhan * 100).toFixed(1).replace('.', ',') : '0') + '%).</p>' + prioritasTeks +
+      return '<h3>Kelas ' + j + '</h3><p>Kebutuhan ' + rupiah(kebutuhan) + ' (' + rupiah(Math.round(perMurid)) + ' per murid dari ' + basis +
+        ' murid anggaran) — terkumpul ' + rupiah(terkumpul) + ' (' + (kebutuhan ? (terkumpul / kebutuhan * 100).toFixed(1).replace('.', ',') : '0') + '%).</p>' + prioritasTeks +
         '<table><thead><tr><th>Program</th><th>Biaya (Rp)</th><th>Realisasi (Rp)</th><th>Sisa (Rp)</th></tr></thead><tbody>' + baris + '</tbody></table>';
     }).join('');
   }
