@@ -333,6 +333,15 @@
       </table>
     </div>
   </section>
+  <section class="kartu">
+    <h2>Rekap per Jenjang</h2>
+    <div class="gulir">
+      <table id="tabel-rekap-jenjang">
+        <thead><tr><th>Jenjang</th><th class="angka">Murid</th><th class="angka">Sudah Bayar</th><th class="angka">Belum Bayar</th><th class="angka">Lunas</th><th class="angka">Total Terkumpul (Rp)</th><th class="angka">Kebutuhan (Rp)</th><th class="angka">Terkumpul (%)</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
 
   </div>
   <div class="halaman" id="halaman-rencana">
@@ -730,6 +739,22 @@ function gambar() {
     '<td class="angka">' + (r.n - r.sudahK) + '</td><td class="angka">' + r.totalK.toLocaleString('id-ID') + '</td></tr>'
   ).join('') + '<tr class="total"><td>Semua kelas</td><td class="angka">' + DATA.murid.length + '</td><td class="angka">' + sudah +
     '</td><td class="angka">' + (DATA.murid.length - sudah) + '</td><td class="angka">' + totalSemua.toLocaleString('id-ID') + '</td></tr>';
+
+  document.querySelector('#tabel-rekap-jenjang tbody').innerHTML = ['7', '8', '9'].map(j => {
+    const muridJ = DATA.murid.filter(m => jenjangKelas(m.kelas) === j);
+    const sudahJ = muridJ.filter(m => (total[m.nama + '|' + m.kelas] || 0) > 0).length;
+    const lunasJ = muridJ.filter(m => statusMurid(total[m.nama + '|' + m.kelas] || 0, m.kelas) === 'lunas').length;
+    const totalJ = muridJ.reduce((s, m) => s + (total[m.nama + '|' + m.kelas] || 0), 0);
+    const kebutuhanJ = (DATA.rencana || []).filter(r => r.jenjang === j).reduce((s, r) => s + r.biaya, 0);
+    return '<tr><td>Kelas ' + j + '</td><td class="angka">' + muridJ.length + '</td><td class="angka">' + sudahJ + '</td><td class="angka">' +
+      (muridJ.length - sudahJ) + '</td><td class="angka">' + lunasJ + '</td><td class="angka">' + totalJ.toLocaleString('id-ID') +
+      '</td><td class="angka">' + (kebutuhanJ ? kebutuhanJ.toLocaleString('id-ID') : '-') + '</td><td class="angka">' +
+      (kebutuhanJ ? (totalJ / kebutuhanJ * 100).toFixed(1).replace('.', ',') + '%' : '-') + '</td></tr>';
+  }).join('') + '<tr class="total"><td>Semua jenjang</td><td class="angka">' + DATA.murid.length + '</td><td class="angka">' + sudah + '</td><td class="angka">' +
+    (DATA.murid.length - sudah) + '</td><td class="angka">' + DATA.murid.filter(m => statusMurid(total[m.nama + '|' + m.kelas] || 0, m.kelas) === 'lunas').length +
+    '</td><td class="angka">' + totalSemua.toLocaleString('id-ID') + '</td><td class="angka">' +
+    ((DATA.rencana || []).reduce((s, r) => s + r.biaya, 0) ? (DATA.rencana || []).reduce((s, r) => s + r.biaya, 0).toLocaleString('id-ID') : '-') +
+    '</td><td class="angka">' + ((DATA.rencana || []).reduce((s, r) => s + r.biaya, 0) ? (totalSemua / (DATA.rencana || []).reduce((s, r) => s + r.biaya, 0) * 100).toFixed(1).replace('.', ',') + '%' : '-') + '</td></tr>';
 
   const bk = document.getElementById('b-kelas').value;
   const bc = document.getElementById('b-cari').value.trim().toLowerCase();
