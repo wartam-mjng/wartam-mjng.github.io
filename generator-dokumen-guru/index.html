@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generator Dokumen Guru — SMP Negeri 4 Majenang</title>
+<style>
+  :root{--hijau:#0d5c34;--hijau2:#0a4527;--aksen:#e8f3ec;--garis:#d8e2db;--teks:#1d2b23;--redup:#5b6f66}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--teks);background:#f4f7f5}
+  header{background:linear-gradient(135deg,var(--hijau),var(--hijau2));color:#fff;padding:18px 20px}
+  header h1{margin:0;font-size:22px}
+  header p{margin:4px 0 0;color:#cfe6d7;font-size:14px}
+  nav{display:flex;gap:6px;flex-wrap:wrap;background:#fff;border-bottom:1px solid var(--garis);padding:10px 14px;position:sticky;top:0;z-index:10}
+  nav button{border:1px solid var(--garis);background:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;font-size:14px}
+  nav button.aktif{background:var(--hijau);color:#fff;border-color:var(--hijau)}
+  main{max-width:1080px;margin:0 auto;padding:18px 14px 60px}
+  .halaman{display:none}.halaman.aktif{display:block}
+  .kartu{background:#fff;border:1px solid var(--garis);border-radius:12px;padding:18px;margin-bottom:16px}
+  .kartu h2{margin:0 0 6px;font-size:18px;color:var(--hijau)}
+  .kartu .ket{color:var(--redup);font-size:13.5px;margin-bottom:12px}
+  label{display:block;font-size:13.5px;font-weight:600;margin:10px 0 4px}
+  input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--garis);border-radius:8px;font-size:14.5px;font-family:inherit}
+  textarea{min-height:90px;resize:vertical}
+  .baris2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .baris3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  @media(max-width:700px){.baris2,.baris3{grid-template-columns:1fr}}
+  button.utama{background:var(--hijau);color:#fff;border:0;border-radius:8px;padding:11px 18px;font-size:15px;cursor:pointer;margin-top:14px}
+  button.kedua{background:#fff;color:var(--hijau);border:1px solid var(--hijau);border-radius:8px;padding:9px 14px;cursor:pointer;margin-top:14px}
+  button.kecil{padding:5px 10px;font-size:13px;border-radius:6px;border:1px solid var(--garis);background:#fff;cursor:pointer}
+  button.hapus{color:#b3261e;border-color:#e5b4b0}
+  .hasil{border:1px solid var(--garis);border-radius:10px;padding:16px;margin-top:16px;background:#fcfdfc;overflow-x:auto}
+  .hasil h3{margin:14px 0 6px;color:var(--hijau)}
+  table{border-collapse:collapse;width:100%;font-size:13.5px;margin:8px 0}
+  th,td{border:1px solid #b9c8bf;padding:6px 8px;vertical-align:top;text-align:left}
+  th{background:var(--aksen)}
+  .angka{text-align:right}
+  .cek{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:6px 0;font-weight:400}
+  .cek input{width:auto;margin-top:3px}
+  .pesan{margin-top:10px;font-size:14px;display:none;padding:10px 12px;border-radius:8px}
+  .pesan.sukses{display:block;background:#e6f4ea;color:#14532d}
+  .pesan.gagal{display:block;background:#fdecea;color:#7a1f1a}
+  .kop{text-align:center;border-bottom:3px double #333;padding-bottom:8px;margin-bottom:14px;position:relative}
+  .kop .l1{font-size:15px}.kop .l2{font-size:19px;font-weight:700}.kop .l3{font-size:12.5px}
+  .kop img{position:absolute;top:0;height:64px}
+  .kop img.kiri{left:0}.kop img.kanan{right:0}
+  .ttd{margin-top:26px;display:flex;justify-content:space-between;gap:20px}
+  .ttd .blok{width:45%}
+  .ttd .ruang{height:70px}
+  .dua-kolom{column-count:2;column-gap:28px}
+  .soal{break-inside:avoid;margin-bottom:14px}
+  .opsi{margin:2px 0 2px 18px}
+  footer{text-align:center;color:var(--redup);font-size:13px;padding:18px}
+  @media print{
+    header,nav,footer,.tanpa-cetak{display:none!important}
+    body{background:#fff}main{max-width:none;padding:0}
+    .kartu{border:0;padding:0}.hasil{border:0;padding:0}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Generator Dokumen Guru</h1>
+  <p>SMP Negeri 4 Majenang — CP–TP–ATP, Prota &amp; Promes, Modul Ajar/RPM, dan Bank Asesmen</p>
+</header>
+<nav>
+  <button data-h="beranda" class="aktif">Beranda</button>
+  <button data-h="cpatp">CP–TP–ATP</button>
+  <button data-h="prota">Prota &amp; Promes</button>
+  <button data-h="rpm">Modul Ajar/RPM</button>
+  <button data-h="asesmen">Bank Asesmen</button>
+  <button data-h="arsip">Arsip Dokumen</button>
+  <button data-h="atur">Pengaturan</button>
+</nav>
+<main>
+
+<div class="halaman aktif" id="h-beranda">
+  <div class="kartu">
+    <h2>Ringkasan</h2>
+    <div class="ket">Alur kerja: buat CP–TP–ATP dulu, lanjutkan ke Prota &amp; Promes, lalu Modul Ajar/RPM dan Bank Asesmen. Dokumen tersimpan di peramban perangkat ini — gunakan Ekspor Arsip untuk mencadangkan atau memindahkannya.</div>
+    <div id="ringkasan"></div>
+  </div>
+  <div class="kartu">
+    <h2>Dokumen Terbaru</h2>
+    <div id="terbaru"></div>
+  </div>
+</div>
+
+<div class="halaman" id="h-cpatp">
+  <div class="kartu">
+    <h2>Generator CP–TP–ATP</h2>
+    <div class="ket">Analisis CP, daftar TP bernomor, dan tabel ATP lengkap. Tempel teks Capaian Pembelajaran; aplikasi memecahnya menjadi Tujuan Pembelajaran berdasarkan kata kerja operasional.</div>
+    <div class="baris3">
+      <div><label>Mata Pelajaran</label><input id="cp-mapel" value="Matematika"></div>
+      <div><label>Fase / Kelas</label><input id="cp-fase" value="Fase D / Kelas 7"></div>
+      <div><label>Elemen</label><input id="cp-elemen" placeholder="Contoh: Bilangan"></div>
+    </div>
+    <label>Teks Capaian Pembelajaran</label>
+    <textarea id="cp-teks" placeholder="Tempel teks CP di sini. Contoh: Peserta didik dapat membaca, menulis, dan membandingkan bilangan bulat, bilangan rasional dan irasional, bilangan desimal, bilangan berpangkat bulat dan bentuk akar, bilangan dalam notasi ilmiah..."></textarea>
+    <div class="baris2">
+      <div><label>Alokasi Waktu Total (JP)</label><input id="cp-jp" type="number" value="36"></div>
+      <div><label>Semester</label><select id="cp-semester"><option>Ganjil</option><option>Genap</option></select></div>
+    </div>
+    <button class="utama" id="cp-generate">Generate CP–TP–ATP</button>
+    <div class="hasil" id="cp-hasil" style="display:none"></div>
+  </div>
+</div>
+
+<div class="halaman" id="h-prota">
+  <div class="kartu">
+    <h2>Generator Prota &amp; Promes</h2>
+    <div class="ket">Tabel Program Tahunan, pekan efektif, dan matriks centang mingguan dari arsip CP–TP–ATP.</div>
+    <label>Sumber CP–TP–ATP</label>
+    <select id="prota-sumber"></select>
+    <div class="baris3">
+      <div><label>Tahun Pelajaran</label><input id="prota-tahun" value="2026/2027"></div>
+      <div><label>Semester</label><select id="prota-semester"><option>Ganjil</option><option>Genap</option></select></div>
+      <div><label>JP per Pekan</label><input id="prota-jppekan" type="number" value="5"></div>
+    </div>
+    <label>Pekan Efektif (pisahkan koma)</label>
+    <input id="prota-pekan" placeholder="Contoh: 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18">
+    <button class="utama" id="prota-generate">Generate Prota &amp; Promes</button>
+    <div class="hasil" id="prota-hasil" style="display:none"></div>
+  </div>
+</div>
+
+<div class="halaman" id="h-rpm">
+  <div class="kartu">
+    <h2>Generator Modul Ajar / RPM</h2>
+    <div class="ket">Cetak bersih tanpa kop surat; tanda tangan sebelum Lampiran 1 (asesmen &amp; LKPD sebagai lampiran). Pilih TP dari arsip, isi topik, pilih minimal 3 DPL.</div>
+    <label>Sumber TP (arsip CP–TP–ATP)</label>
+    <select id="rpm-sumber"></select>
+    <label>Pilih Tujuan Pembelajaran</label>
+    <div id="rpm-tp"></div>
+    <div class="baris3">
+      <div><label>Topik / Materi</label><input id="rpm-topik" placeholder="Contoh: Operasi Bilangan Bulat"></div>
+      <div><label>Kelas</label><input id="rpm-kelas" value="7"></div>
+      <div><label>Alokasi Waktu (JP)</label><input id="rpm-jp" type="number" value="2"></div>
+    </div>
+    <label>Dimensi Profil Lulusan (pilih minimal 3)</label>
+    <div id="rpm-dpl"></div>
+    <label>Model Pembelajaran</label>
+    <select id="rpm-model">
+      <option>Problem Based Learning</option><option>Project Based Learning</option>
+      <option>Discovery Learning</option><option>Inquiry Learning</option><option>Cooperative Learning</option>
+    </select>
+    <button class="utama" id="rpm-generate">Generate Modul Ajar/RPM</button>
+    <div class="pesan" id="rpm-pesan"></div>
+    <div class="hasil" id="rpm-hasil" style="display:none"></div>
+  </div>
+</div>
+
+<div class="halaman" id="h-asesmen">
+  <div class="kartu">
+    <h2>Generator Bank Asesmen</h2>
+    <div class="ket">Kisi-kisi, kartu soal 7 kolom, naskah soal PG 2 kolom, dan kunci jawaban. Isi soal satu per satu; opsi A–D untuk pilihan ganda.</div>
+    <div class="baris3">
+      <div><label>Mata Pelajaran</label><input id="as-mapel" value="Matematika"></div>
+      <div><label>Kelas</label><input id="as-kelas" value="7"></div>
+      <div><label>Jenis Asesmen</label><input id="as-jenis" placeholder="Contoh: Asesmen Sumatif Akhir Semester"></div>
+    </div>
+    <div id="as-daftar"></div>
+    <button class="kedua" id="as-tambah">+ Tambah Soal</button>
+    <br>
+    <button class="utama" id="as-generate">Generate Bank Asesmen</button>
+    <div class="hasil" id="as-hasil" style="display:none"></div>
+  </div>
+</div>
+
+<div class="halaman" id="h-arsip">
+  <div class="kartu">
+    <h2>Arsip Dokumen</h2>
+    <div class="ket">Dokumen tersimpan di peramban perangkat ini. Klik Lihat untuk membuka; Cetak untuk mencetak/PDF; Word untuk mengunduh file yang bisa diedit. Ekspor Arsip mengunduh seluruh arsip sebagai file cadangan; Impor Arsip memuatnya kembali (mis. di perangkat lain).</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+      <button class="kecil" id="arsip-ekspor">Ekspor Arsip</button>
+      <label class="kecil" style="cursor:pointer;margin:0">Impor Arsip<input type="file" id="arsip-impor" accept=".json" style="display:none"></label>
+    </div>
+    <div class="pesan" id="arsip-pesan"></div>
+    <div id="arsip-isi"></div>
+    <div class="hasil" id="arsip-lihat" style="display:none"></div>
+  </div>
+</div>
+
+<div class="halaman" id="h-atur">
+  <div class="kartu">
+    <h2>Kop Surat</h2>
+    <div class="baris2">
+      <div><label>Logo Kiri</label><input type="file" id="kop-logo-kiri" accept="image/*"></div>
+      <div><label>Logo Kanan</label><input type="file" id="kop-logo-kanan" accept="image/*"></div>
+    </div>
+    <label>Baris 1</label><input id="kop-1">
+    <label>Baris 2</label><input id="kop-2">
+    <label>Baris 3</label><input id="kop-3">
+    <label>Pratinjau</label>
+    <div class="hasil"><div class="kop" id="kop-pratinjau"></div></div>
+  </div>
+  <div class="kartu">
+    <h2>Data Tanda Tangan</h2>
+    <div class="baris2">
+      <div><label>Nama Guru</label><input id="ttd-guru"></div>
+      <div><label>NIP Guru</label><input id="ttd-nipguru"></div>
+      <div><label>Nama Kepala Sekolah</label><input id="ttd-kepsek"></div>
+      <div><label>NIP Kepala Sekolah</label><input id="ttd-nipkepsek"></div>
+      <div><label>Tempat</label><input id="ttd-tempat"></div>
+      <div><label>Tanggal (teks)</label><input id="ttd-tanggal"></div>
+    </div>
+    <button class="utama" id="atur-simpan">Simpan Pengaturan</button>
+    <div class="pesan" id="atur-pesan"></div>
+  </div>
+  <div class="kartu">
+    <h2>Mesin AI Gemini (Opsional)</h2>
+    <div class="ket">Tanpa API key, generator bekerja dengan templat cerdas bawaan. Bila punya API key Gemini, tempel di sini untuk memperkaya redaksi TP dan kegiatan pembelajaran. Kunci hanya tersimpan di peramban perangkat ini dan tidak pernah dikirim ke mana pun selain ke Google saat generate.</div>
+    <label>API Key Gemini</label>
+    <input id="ai-key" type="password" placeholder="Kosongkan bila tidak memakai AI">
+    <label>Model</label>
+    <input id="ai-model" value="gemini-2.5-flash">
+    <button class="kedua" id="ai-simpan">Simpan Konfigurasi AI</button>
+    <div class="pesan" id="ai-pesan"></div>
+  </div>
+</div>
+
+</main>
+<footer>Generator Dokumen Guru — SMP Negeri 4 Majenang. Dokumen tersimpan di peramban perangkat ini.</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function muat(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}
+function simpan(k,v){localStorage.setItem(k,JSON.stringify(v))}
+let ARSIP=muat('gdg-arsip',[]);
+let ATUR=muat('gdg-atur',{kop1:'PEMERINTAH KABUPATEN CILACAP',kop2:'SMP NEGERI 4 MAJENANG',kop3:'Jl. Majenang–Sepatnunggal KM 7, Sepatnunggal, Majenang, Cilacap',logoKiri:'',logoKanan:'',guru:'Wartam, S.Pd.',nipguru:'',kepsek:'Raden Sri Pramana Budiarsa, S.Pd., M.Pd.',nipkepsek:'',tempat:'Majenang',tanggal:'21 Desember 2026'});
+let AI=muat('gdg-ai',{key:'',model:'gemini-2.5-flash'});
+const DPL=['Keimanan dan Ketakwaan terhadap Tuhan Yang Maha Esa','Kewargaan','Penalaran Kritis','Kreativitas','Kolaborasi','Kemandirian','Kesehatan','Komunikasi'];
+
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('aktif',x===b));
+  document.querySelectorAll('.halaman').forEach(h=>h.classList.toggle('aktif',h.id==='h-'+b.dataset.h));
+  if(b.dataset.h==='beranda')gambarBeranda();
+  if(b.dataset.h==='arsip')gambarArsip();
+}));
+
+function kopHTML(){return '<div class="kop">'+(ATUR.logoKiri?'<img class="kiri" src="'+ATUR.logoKiri+'">':'')+(ATUR.logoKanan?'<img class="kanan" src="'+ATUR.logoKanan+'">':'')+'<div class="l1">'+esc(ATUR.kop1)+'</div><div class="l2">'+esc(ATUR.kop2)+'</div><div class="l3">'+esc(ATUR.kop3)+'</div></div>'}
+function ttdHTML(){return '<div class="ttd"><div class="blok">Mengetahui,<br>Kepala Sekolah<div class="ruang"></div><u>'+esc(ATUR.kepsek)+'</u>'+(ATUR.nipkepsek?'<br>NIP. '+esc(ATUR.nipkepsek):'')+'</div><div class="blok">'+esc(ATUR.tempat)+', '+esc(ATUR.tanggal)+'<br>Guru Mata Pelajaran<div class="ruang"></div><u>'+esc(ATUR.guru)+'</u>'+(ATUR.nipguru?'<br>NIP. '+esc(ATUR.nipguru):'')+'</div></div>'}
+function simpanDokumen(judul,jenis,meta,html,ekstra){
+  const d=Object.assign({id:'D'+Date.now(),judul,jenis,meta,html,diperbarui:new Date().toISOString()},ekstra||{});
+  ARSIP.unshift(d);simpan('gdg-arsip',ARSIP);isiSumber();return d;
+}
+function tombolDokumen(elId,dokId){
+  return '<div class="tanpa-cetak" style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="kecil" onclick="cetakDok(\''+elId+'\')">Cetak / PDF</button><button class="kecil" onclick="unduhWord(\''+dokId+'\')">Unduh Word</button></div>';
+}
+window.cetakDok=id=>{
+  const isi=$(id).innerHTML.replace(/<div class="tanpa-cetak"[\s\S]*?<\/div>/,'');
+  const w=window.open('','_blank');w.document.write('<html><head><title>Cetak</title><style>body{font-family:Georgia,serif}table{border-collapse:collapse;width:100%}td,th{border:1px solid #666;padding:5px}th{background:#e8f3ec}.kop{text-align:center;border-bottom:3px double #333;padding-bottom:8px;margin-bottom:14px;position:relative}.kop .l2{font-size:19px;font-weight:700}.kop img{position:absolute;top:0;height:64px}.kop img.kiri{left:0}.kop img.kanan{right:0}.ttd{margin-top:26px;display:flex;justify-content:space-between}.ttd .blok{width:45%}.ttd .ruang{height:70px}.dua-kolom{column-count:2;column-gap:28px}.soal{break-inside:avoid;margin-bottom:14px}.opsi{margin:2px 0 2px 18px}.angka{text-align:right}</style></head><body>'+isi+'</body></html>');
+  w.document.close();w.focus();setTimeout(()=>w.print(),300);
+};
+window.unduhWord=id=>{
+  const d=ARSIP.find(x=>x.id===id);if(!d)return;
+  const isi='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="UTF-8"><style>body{font-family:Calibri,Arial}table{border-collapse:collapse}td,th{border:1px solid #666;padding:5px}th{background:#e8f3ec}.kop{text-align:center}.ttd{margin-top:26px}.dua-kolom{column-count:2}</style></head><body>'+d.html+'</body></html>';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+isi],{type:'application/msword'}));a.download=d.judul.replace(/[^\w\- ]+/g,'')+'.doc';a.click();
+};
+
+function gambarBeranda(){
+  const hitung=j=>ARSIP.filter(d=>d.jenis===j).length;
+  $('ringkasan').innerHTML='<table><tr><th>Jenis Dokumen</th><th class="angka">Jumlah</th></tr>'+
+    [['CP–TP–ATP','cpatp'],['Prota & Promes','prota'],['Modul Ajar/RPM','rpm'],['Bank Asesmen','asesmen']]
+    .map(x=>'<tr><td>'+x[0]+'</td><td class="angka">'+hitung(x[1])+'</td></tr>').join('')+
+    '<tr><th>Total Dokumen Tersimpan</th><th class="angka">'+ARSIP.length+'</th></tr></table>'+
+    '<p>Status Mesin AI: <strong>'+(AI.key?'Aktif ('+esc(AI.model)+')':'Templat bawaan (tanpa API key)')+'</strong></p>';
+  $('terbaru').innerHTML=ARSIP.length?'<table><tr><th>Judul Dokumen</th><th>Jenis</th><th>Mapel / Kelas</th><th>Diperbarui</th></tr>'+
+    ARSIP.slice(0,8).map(d=>'<tr><td>'+esc(d.judul)+'</td><td>'+esc(d.jenis)+'</td><td>'+esc(d.meta)+'</td><td>'+new Date(d.diperbarui).toLocaleDateString('id-ID')+'</td></tr>').join('')+'</table>'
+    :'<p>Belum ada dokumen. Mulai dari menu CP–TP–ATP.</p>';
+}
+function gambarArsip(){
+  $('arsip-isi').innerHTML=ARSIP.length?'<table><tr><th>Judul Dokumen</th><th>Jenis</th><th>Mapel / Kelas</th><th>Diperbarui</th><th>Aksi & Cetak</th></tr>'+
+    ARSIP.map(d=>'<tr><td>'+esc(d.judul)+'</td><td>'+esc(d.jenis)+'</td><td>'+esc(d.meta)+'</td><td>'+new Date(d.diperbarui).toLocaleDateString('id-ID')+'</td><td><button class="kecil" onclick="lihatDok(\''+d.id+'\')">Lihat</button> <button class="kecil" onclick="unduhWord(\''+d.id+'\')">Word</button> <button class="kecil hapus" onclick="hapusDok(\''+d.id+'\')">Hapus</button></td></tr>').join('')+'</table>'
+    :'<p>Belum ada dokumen ditemukan.</p>';
+}
+window.lihatDok=id=>{const d=ARSIP.find(x=>x.id===id);if(!d)return;const el=$('arsip-lihat');el.style.display='block';el.innerHTML=d.html+tombolDokumen('arsip-lihat',d.id);el.scrollIntoView({behavior:'smooth'});};
+window.hapusDok=id=>{if(!confirm('Hapus dokumen ini dari arsip?'))return;ARSIP=ARSIP.filter(x=>x.id!==id);simpan('gdg-arsip',ARSIP);gambarArsip();isiSumber();};
+$('arsip-ekspor').addEventListener('click',()=>{
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({arsip:ARSIP,atur:ATUR},null,2)],{type:'application/json'}));a.download='arsip-generator-dokumen-guru.json';a.click();
+});
+$('arsip-impor').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{try{const j=JSON.parse(r.result);if(!Array.isArray(j.arsip))throw new Error('format');ARSIP=j.arsip;if(j.atur)ATUR=j.atur;simpan('gdg-arsip',ARSIP);simpan('gdg-atur',ATUR);gambarArsip();gambarAtur();isiSumber();const p=$('arsip-pesan');p.textContent='Arsip berhasil diimpor: '+ARSIP.length+' dokumen.';p.className='pesan sukses';}catch(err){const p=$('arsip-pesan');p.textContent='File impor tidak dikenali.';p.className='pesan gagal';}};
+  r.readAsText(f);
+});
+function isiSumber(){
+  const opsi=ARSIP.filter(d=>d.jenis==='cpatp').map(d=>'<option value="'+d.id+'">'+esc(d.judul)+'</option>').join('')||'<option value="">(belum ada arsip CP–TP–ATP)</option>';
+  $('prota-sumber').innerHTML=opsi;$('rpm-sumber').innerHTML=opsi;isiTP();
+}
+function dokSumber(id){return ARSIP.find(d=>d.id===id)}
+
+async function aiGenerate(prompt){
+  if(!AI.key)return null;
+  try{
+    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+AI.model+':generateContent?key='+encodeURIComponent(AI.key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
+    const j=await r.json();
+    return j&&j.candidates&&j.candidates[0]&&j.candidates[0].content.parts.map(p=>p.text).join('')||null;
+  }catch(e){return null}
+}
+
+const KKO=['membaca','menulis','membandingkan','mengidentifikasi','menjelaskan','menentukan','menghitung','menyelesaikan','menganalisis','menginterpretasi','menyajikan','memodelkan','menggunakan','menerapkan','membuktikan','menggeneralisasi','mengestimasi','mengukur','mengklasifikasi','mendeskripsikan','memahami','melakukan','mengoperasikan','menafsirkan','menghubungkan','mengevaluasi','merancang','mempresentasikan'];
+function pecahTP(cp){
+  const bersih=cp.replace(/\s+/g,' ').trim();
+  const kalimat=bersih.split(/(?<=[.;])\s+/).map(s=>s.replace(/[.;]$/,'').replace(/^peserta didik dapat\s*/i,'').trim()).filter(Boolean);
+  const tp=[];
+  kalimat.forEach(k=>{
+    const potong=k.split(/,\s*(?=(?:dan\s+)?[a-z]+)/i);
+    let gabung=[];
+    potong.forEach(p=>{
+      const bersihP=p.replace(/^dan\s+/i,'').trim();
+      const kata=bersihP.split(' ')[0].toLowerCase();
+      const gabungTeks=gabung.join(', ');
+      if(KKO.includes(kata)&&gabung.length&&gabungTeks.split(' ').length>2){tp.push(gabungTeks);gabung=[bersihP];}
+      else gabung.push(bersihP);
+    });
+    if(gabung.length)tp.push(gabung.join(', '));
+  });
+  return tp.filter(t=>t.length>8).map(t=>'Peserta didik dapat '+t.charAt(0).toLowerCase()+t.slice(1)+'.');
+}
+
+$('cp-generate').addEventListener('click',async()=>{
+  const mapel=$('cp-mapel').value,fase=$('cp-fase').value,elemen=$('cp-elemen').value||'-',cp=$('cp-teks').value.trim();
+  const jpTotal=Number($('cp-jp').value)||36,semester=$('cp-semester').value;
+  if(!cp){alert('Isi teks Capaian Pembelajaran dulu.');return}
+  let tps=pecahTP(cp);
+  const ai=await aiGenerate('Dari Capaian Pembelajaran berikut, susun daftar Tujuan Pembelajaran (TP) bernomor untuk '+mapel+' '+fase+', elemen '+elemen+'. Tiap TP diawali "Peserta didik dapat ...". Keluarkan hanya daftar bernomor, satu TP per baris.\n\nCP: '+cp);
+  if(ai){const baru=ai.split('\n').map(s=>s.replace(/^\d+[.)]\s*/,'').trim()).filter(s=>s.length>10);if(baru.length)tps=baru;}
+  if(!tps.length){alert('Teks CP belum bisa dipecah menjadi TP. Periksa kembali teksnya.');return}
+  const jpPerTP=Math.max(1,Math.round(jpTotal/tps.length));
+  const barisATP=tps.map((t,i)=>'<tr><td class="angka">'+(i+1)+'</td><td>'+esc(t)+'</td><td>'+esc(elemen)+'</td><td class="angka">'+jpPerTP+'</td><td>'+semester+'</td><td>'+(i+1)+'</td></tr>').join('');
+  const html=kopHTML()+'<h3 style="text-align:center">ANALISIS CAPAIAN PEMBELAJARAN, TUJUAN PEMBELAJARAN, DAN ALUR TUJUAN PEMBELAJARAN</h3>'+
+    '<table><tr><th style="width:200px">Mata Pelajaran</th><td>'+esc(mapel)+'</td></tr><tr><th>Fase / Kelas</th><td>'+esc(fase)+'</td></tr><tr><th>Elemen</th><td>'+esc(elemen)+'</td></tr><tr><th>Semester</th><td>'+semester+'</td></tr></table>'+
+    '<h3>A. Capaian Pembelajaran</h3><p>'+esc(cp)+'</p>'+
+    '<h3>B. Tujuan Pembelajaran</h3><ol>'+tps.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ol>'+
+    '<h3>C. Alur Tujuan Pembelajaran (ATP)</h3><table><tr><th>No</th><th>Tujuan Pembelajaran</th><th>Elemen</th><th>Alokasi (JP)</th><th>Semester</th><th>Urutan</th></tr>'+barisATP+'</table>'+ttdHTML();
+  const d=simpanDokumen('CP-TP-ATP '+mapel+' '+fase+' '+elemen,'cpatp',mapel+' / '+fase,html,{tps});
+  const el=$('cp-hasil');el.style.display='block';el.innerHTML=html+tombolDokumen('cp-hasil',d.id);
+});
+
+$('prota-generate').addEventListener('click',()=>{
+  const d=dokSumber($('prota-sumber').value);
+  if(!d||!d.tps){alert('Pilih arsip CP–TP–ATP dulu.');return}
+  const tahun=$('prota-tahun').value,semester=$('prota-semester').value,jpPekan=Number($('prota-jppekan').value)||5;
+  const pekanEfektif=$('prota-pekan').value.split(',').map(s=>Number(s.trim())).filter(n=>n>0);
+  const totalPekan=pekanEfektif.length?Math.max(...pekanEfektif):18;
+  const jpPerTP=Math.max(1,Math.round(pekanEfektif.length*jpPekan/d.tps.length))||jpPekan;
+  let pekanKe=pekanEfektif[0]||1;
+  const alokasi=d.tps.map(t=>{
+    const perlu=Math.ceil(jpPerTP/jpPekan);const mulai=pekanKe;pekanKe+=perlu;
+    return{t,jp:jpPerTP,mulai,selesai:pekanKe-1};
+  });
+  const barisProta=alokasi.map((a,i)=>'<tr><td class="angka">'+(i+1)+'</td><td>'+esc(a.t)+'</td><td class="angka">'+a.jp+'</td><td>'+semester+'</td></tr>').join('');
+  const kepalaPekan=Array.from({length:totalPekan},(_,i)=>'<th>'+(i+1)+'</th>').join('');
+  const barisPromes=alokasi.map((a,i)=>{
+    const sel=Array.from({length:totalPekan},(_,p)=>'<td style="text-align:center">'+((p+1)>=a.mulai&&(p+1)<=a.selesai&&pekanEfektif.includes(p+1)?'✓':'')+'</td>').join('');
+    return '<tr><td class="angka">'+(i+1)+'</td><td>'+esc(a.t)+'</td><td class="angka">'+a.jp+'</td>'+sel+'</tr>';
+  }).join('');
+  const html=kopHTML()+'<h3 style="text-align:center">PROGRAM TAHUNAN DAN PROGRAM SEMESTER</h3>'+
+    '<table><tr><th style="width:200px">Tahun Pelajaran</th><td>'+esc(tahun)+'</td></tr><tr><th>Semester</th><td>'+semester+'</td></tr><tr><th>Sumber</th><td>'+esc(d.judul)+'</td></tr><tr><th>Pekan Efektif</th><td>'+pekanEfektif.length+' pekan ('+pekanEfektif.join(', ')+')</td></tr></table>'+
+    '<h3>A. Program Tahunan (Prota)</h3><table><tr><th>No</th><th>Tujuan Pembelajaran</th><th>Alokasi (JP)</th><th>Semester</th></tr>'+barisProta+'</table>'+
+    '<h3>B. Program Semester (Promes) — Matriks Pekan</h3><table><tr><th>No</th><th>Tujuan Pembelajaran</th><th>JP</th>'+kepalaPekan+'</tr>'+barisPromes+'</table>'+ttdHTML();
+  const dok=simpanDokumen('Prota-Promes '+d.meta+' '+semester,'prota',d.meta,html);
+  const el=$('prota-hasil');el.style.display='block';el.innerHTML=html+tombolDokumen('prota-hasil',dok.id);
+});
+
+function isiTP(){
+  const d=dokSumber($('rpm-sumber').value);
+  $('rpm-tp').innerHTML=d&&d.tps?d.tps.map((t,i)=>'<label class="cek"><input type="checkbox" class="rpm-tp-cek" value="'+i+'"><span>'+(i+1)+'. '+esc(t)+'</span></label>').join(''):'<p>Belum ada arsip CP–TP–ATP.</p>';
+}
+$('rpm-sumber').addEventListener('change',isiTP);
+$('rpm-dpl').innerHTML=DPL.map(d=>'<label class="cek"><input type="checkbox" class="rpm-dpl-cek" value="'+esc(d)+'"><span>'+esc(d)+'</span></label>').join('');
+
+$('rpm-generate').addEventListener('click',async()=>{
+  const d=dokSumber($('rpm-sumber').value);
+  const pesan=$('rpm-pesan');pesan.className='pesan';
+  if(!d||!d.tps){pesan.textContent='Pilih arsip CP–TP–ATP dulu.';pesan.className='pesan gagal';return}
+  const tpDipilih=[...document.querySelectorAll('.rpm-tp-cek:checked')].map(c=>d.tps[Number(c.value)]);
+  const dplDipilih=[...document.querySelectorAll('.rpm-dpl-cek:checked')].map(c=>c.value);
+  const topik=$('rpm-topik').value.trim(),kelas=$('rpm-kelas').value,jp=Number($('rpm-jp').value)||2,model=$('rpm-model').value;
+  if(!tpDipilih.length||!topik){pesan.textContent='Pilih minimal satu TP dan isi topik.';pesan.className='pesan gagal';return}
+  if(dplDipilih.length<3){pesan.textContent='Pilih minimal 3 Dimensi Profil Lulusan.';pesan.className='pesan gagal';return}
+  let kegiatanInti='<ol><li>Guru menyajikan masalah kontekstual yang berkaitan dengan '+esc(topik)+'.</li><li>Peserta didik berdiskusi dalam kelompok untuk memahami masalah dan merumuskan strategi penyelesaian.</li><li>Kelompok mengerjakan LKPD dan menyajikan hasil diskusi di depan kelas.</li><li>Guru memfasilitasi refleksi, meluruskan konsep, dan memberikan penguatan.</li></ol>';
+  const ai=await aiGenerate('Susun langkah kegiatan inti pembelajaran model '+model+' untuk topik "'+topik+'" kelas '+kelas+' selama '+jp+' JP, selaras dengan tujuan: '+tpDipilih.join(' ')+' Keluarkan daftar bernomor singkat dalam Bahasa Indonesia.');
+  if(ai)kegiatanInti='<p>'+esc(ai).replace(/\n/g,'<br>')+'</p>';
+  const html='<h3 style="text-align:center">MODUL AJAR / RENCANA PEMBELAJARAN MENDALAM (RPM)</h3>'+
+    '<table><tr><th style="width:220px">Satuan Pendidikan</th><td>'+esc(ATUR.kop2)+'</td></tr><tr><th>Mata Pelajaran</th><td>'+esc(d.meta.split('/')[0].trim())+'</td></tr><tr><th>Kelas</th><td>'+esc(kelas)+'</td></tr><tr><th>Topik</th><td>'+esc(topik)+'</td></tr><tr><th>Alokasi Waktu</th><td>'+jp+' JP</td></tr><tr><th>Model Pembelajaran</th><td>'+esc(model)+'</td></tr></table>'+
+    '<h3>A. Tujuan Pembelajaran</h3><ol>'+tpDipilih.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ol>'+
+    '<h3>B. Dimensi Profil Lulusan</h3><ul>'+dplDipilih.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+
+    '<h3>C. Kegiatan Pembelajaran</h3><p><strong>Pendahuluan (±15 menit).</strong> Guru membuka pembelajaran, menyampaikan tujuan dan manfaat materi '+esc(topik)+', serta melakukan apersepsi.</p>'+
+    '<p><strong>Kegiatan Inti.</strong></p>'+kegiatanInti+
+    '<p><strong>Penutup (±10 menit).</strong> Peserta didik menyimpulkan pembelajaran, guru memberikan asesmen formatif singkat dan tindak lanjut.</p>'+
+    '<h3>D. Asesmen</h3><p>Asesmen formatif selama proses (observasi diskusi dan LKPD) dan asesmen sumatif pada akhir topik (terlampir pada Lampiran 1).</p>'+
+    ttdHTML()+
+    '<h3>Lampiran 1. Asesmen dan LKPD</h3><p>LKPD dan instrumen asesmen disusun terpisah dan dilampirkan pada dokumen ini.</p>';
+  const dok=simpanDokumen('RPM '+topik+' Kelas '+kelas,'rpm',d.meta,html);
+  pesan.textContent='Modul Ajar/RPM tersimpan di arsip.';pesan.className='pesan sukses';
+  const el=$('rpm-hasil');el.style.display='block';el.innerHTML=html+tombolDokumen('rpm-hasil',dok.id);
+});
+
+let soalKe=0;
+function tambahSoal(){
+  soalKe++;
+  const div=document.createElement('div');div.className='kartu';div.style.background='#fbfdfb';
+  div.innerHTML='<strong>Soal '+soalKe+'</strong>'+
+    '<label>Indikator / TP</label><input class="as-indikator" placeholder="Contoh: Menentukan hasil operasi bilangan bulat">'+
+    '<label>Level Kognitif</label><select class="as-level"><option>L1 (Mengingat/Memahami)</option><option>L2 (Menerapkan)</option><option>L3 (Menganalisis/Mengevaluasi)</option></select>'+
+    '<label>Pertanyaan</label><textarea class="as-tanya" style="min-height:60px"></textarea>'+
+    '<div class="baris2"><div><label>Opsi A</label><input class="as-a"></div><div><label>Opsi B</label><input class="as-b"></div><div><label>Opsi C</label><input class="as-c"></div><div><label>Opsi D</label><input class="as-d"></div></div>'+
+    '<label>Kunci Jawaban</label><select class="as-kunci"><option>A</option><option>B</option><option>C</option><option>D</option></select>';
+  $('as-daftar').appendChild(div);
+}
+$('as-tambah').addEventListener('click',tambahSoal);
+tambahSoal();tambahSoal();tambahSoal();
+
+$('as-generate').addEventListener('click',()=>{
+  const mapel=$('as-mapel').value,kelas=$('as-kelas').value,jenis=$('as-jenis').value||'Asesmen';
+  const soal=[...document.querySelectorAll('#as-daftar .kartu')].map(k=>({
+    indikator:k.querySelector('.as-indikator').value,tanya:k.querySelector('.as-tanya').value.trim(),
+    level:k.querySelector('.as-level').value,a:k.querySelector('.as-a').value,b:k.querySelector('.as-b').value,
+    c:k.querySelector('.as-c').value,d:k.querySelector('.as-d').value,kunci:k.querySelector('.as-kunci').value
+  })).filter(s=>s.tanya);
+  if(!soal.length){alert('Isi minimal satu soal.');return}
+  const kisi=soal.map((s,i)=>'<tr><td class="angka">'+(i+1)+'</td><td>'+esc(s.indikator)+'</td><td>'+esc(s.level)+'</td><td>Pilihan Ganda</td><td class="angka">'+(i+1)+'</td></tr>').join('');
+  const kartu=soal.map((s,i)=>'<table><tr><th colspan="2">Kartu Soal Nomor '+(i+1)+'</th></tr>'+
+    '<tr><th style="width:180px">Mata Pelajaran</th><td>'+esc(mapel)+' Kelas '+esc(kelas)+'</td></tr>'+
+    '<tr><th>Indikator</th><td>'+esc(s.indikator)+'</td></tr>'+
+    '<tr><th>Level Kognitif</th><td>'+esc(s.level)+'</td></tr>'+
+    '<tr><th>Bentuk Soal</th><td>Pilihan Ganda</td></tr>'+
+    '<tr><th>Rumusan Soal</th><td>'+esc(s.tanya)+'<br>A. '+esc(s.a)+'<br>B. '+esc(s.b)+'<br>C. '+esc(s.c)+'<br>D. '+esc(s.d)+'</td></tr>'+
+    '<tr><th>Kunci Jawaban</th><td>'+s.kunci+'</td></tr>'+
+    '<tr><th>Skor</th><td>1</td></tr></table>').join('');
+  const naskah=soal.map((s,i)=>'<div class="soal"><strong>'+(i+1)+'.</strong> '+esc(s.tanya)+
+    '<div class="opsi">A. '+esc(s.a)+'</div><div class="opsi">B. '+esc(s.b)+'</div><div class="opsi">C. '+esc(s.c)+'</div><div class="opsi">D. '+esc(s.d)+'</div></div>').join('');
+  const kunci=soal.map((s,i)=>(i+1)+'. '+s.kunci).join(' &nbsp; ');
+  const html=kopHTML()+'<h3 style="text-align:center">BANK ASESMEN — '+esc(jenis.toUpperCase())+'</h3>'+
+    '<table><tr><th style="width:200px">Mata Pelajaran</th><td>'+esc(mapel)+'</td></tr><tr><th>Kelas</th><td>'+esc(kelas)+'</td></tr><tr><th>Jumlah Soal</th><td>'+soal.length+' soal pilihan ganda</td></tr></table>'+
+    '<h3>A. Kisi-Kisi</h3><table><tr><th>No</th><th>Indikator</th><th>Level</th><th>Bentuk</th><th>Nomor Soal</th></tr>'+kisi+'</table>'+
+    '<h3>B. Kartu Soal</h3>'+kartu+
+    '<h3>C. Naskah Soal</h3><div class="dua-kolom">'+naskah+'</div>'+
+    '<h3>D. Kunci Jawaban</h3><p>'+kunci+'</p>'+ttdHTML();
+  const dok=simpanDokumen('Bank Asesmen '+mapel+' Kelas '+kelas+' '+jenis,'asesmen',mapel+' / '+kelas,html);
+  const el=$('as-hasil');el.style.display='block';el.innerHTML=html+tombolDokumen('as-hasil',dok.id);
+});
+
+function gambarAtur(){
+  $('kop-1').value=ATUR.kop1;$('kop-2').value=ATUR.kop2;$('kop-3').value=ATUR.kop3;
+  $('ttd-guru').value=ATUR.guru;$('ttd-nipguru').value=ATUR.nipguru;$('ttd-kepsek').value=ATUR.kepsek;$('ttd-nipkepsek').value=ATUR.nipkepsek;$('ttd-tempat').value=ATUR.tempat;$('ttd-tanggal').value=ATUR.tanggal;
+  $('kop-pratinjau').innerHTML=(ATUR.logoKiri?'<img class="kiri" src="'+ATUR.logoKiri+'">':'')+(ATUR.logoKanan?'<img class="kanan" src="'+ATUR.logoKanan+'">':'')+'<div class="l1">'+esc(ATUR.kop1)+'</div><div class="l2">'+esc(ATUR.kop2)+'</div><div class="l3">'+esc(ATUR.kop3)+'</div>';
+  $('ai-key').value=AI.key;$('ai-model').value=AI.model;
+}
+['kop-1','kop-2','kop-3'].forEach(id=>$(id).addEventListener('input',()=>{
+  $('kop-pratinjau').innerHTML=(ATUR.logoKiri?'<img class="kiri" src="'+ATUR.logoKiri+'">':'')+(ATUR.logoKanan?'<img class="kanan" src="'+ATUR.logoKanan+'">':'')+'<div class="l1">'+esc($('kop-1').value)+'</div><div class="l2">'+esc($('kop-2').value)+'</div><div class="l3">'+esc($('kop-3').value)+'</div>';
+}));
+function bacaLogo(inputId,kunci){
+  $(inputId).addEventListener('change',e=>{
+    const f=e.target.files[0];if(!f)return;
+    const r=new FileReader();r.onload=()=>{ATUR[kunci]=r.result;simpan('gdg-atur',ATUR);gambarAtur();};r.readAsDataURL(f);
+  });
+}
+bacaLogo('kop-logo-kiri','logoKiri');bacaLogo('kop-logo-kanan','logoKanan');
+$('atur-simpan').addEventListener('click',()=>{
+  ATUR.kop1=$('kop-1').value;ATUR.kop2=$('kop-2').value;ATUR.kop3=$('kop-3').value;
+  ATUR.guru=$('ttd-guru').value;ATUR.nipguru=$('ttd-nipguru').value;ATUR.kepsek=$('ttd-kepsek').value;ATUR.nipkepsek=$('ttd-nipkepsek').value;ATUR.tempat=$('ttd-tempat').value;ATUR.tanggal=$('ttd-tanggal').value;
+  simpan('gdg-atur',ATUR);gambarAtur();
+  const p=$('atur-pesan');p.textContent='Pengaturan tersimpan.';p.className='pesan sukses';
+});
+$('ai-simpan').addEventListener('click',()=>{
+  AI={key:$('ai-key').value.trim(),model:$('ai-model').value.trim()||'gemini-2.5-flash'};simpan('gdg-ai',AI);
+  const p=$('ai-pesan');p.textContent=AI.key?'Konfigurasi AI tersimpan. Generator akan memakai Gemini.':'API key kosong — generator memakai templat bawaan.';p.className='pesan sukses';
+});
+
+gambarAtur();isiSumber();gambarBeranda();
+</script>
+</body>
+</html>
