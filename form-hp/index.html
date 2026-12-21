@@ -446,6 +446,7 @@
         elDaftar.innerHTML = html;
         document.getElementById("pesanKosong").className =
           "kosong" + (indeksTampil.length === 0 ? " tampil" : "");
+        isiPilihanKelas();
         perbaruiRingkasan();
       }
 
@@ -581,16 +582,26 @@
       }
 
       // Isi pilihan kelas dari data (Semua Kelas + tiap kelas beserta jumlahnya).
-      (function isiPilihanKelas() {
+      // Jumlah hanya menghitung murid yang belum terdaftar di server,
+      // supaya sinkron dengan ringkasan "Masih perlu diisi".
+      function isiPilihanKelas() {
+        var terpilih = elPilihKelas.value;
         var hitung = {};
-        DATA_MURID.forEach(function (m) { hitung[m.kelas] = (hitung[m.kelas] || 0) + 1; });
+        var total = 0;
+        DATA_MURID.forEach(function (m) {
+          if (terdaftarServer[kunciServer(m)]) return;
+          hitung[m.kelas] = (hitung[m.kelas] || 0) + 1;
+          total++;
+        });
         var daftarKelas = Object.keys(hitung).sort();
-        var html = '<option value="">Semua Kelas (' + DATA_MURID.length + ")</option>";
+        var html = '<option value="">Semua Kelas (' + total + ")</option>";
         daftarKelas.forEach(function (k) {
           html += '<option value="' + esc(k) + '">Kelas ' + esc(k) + " (" + hitung[k] + ")</option>";
         });
         elPilihKelas.innerHTML = html;
-      })();
+        elPilihKelas.value = terpilih;
+      }
+      isiPilihanKelas();
 
       if (!URL_ENDPOINT) {
         document.getElementById("catatanEndpoint").className = "catatan-endpoint tampil";
